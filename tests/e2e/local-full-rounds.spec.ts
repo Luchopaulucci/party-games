@@ -140,7 +140,7 @@ async function playFullRound(page: Page, gameId: GameId, players: number) {
       await expect(page.getByRole("heading", { name: "Lobby" })).toBeVisible();
       await expect(page.getByRole("button", { name: "fuiste" })).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Agregar" })).toHaveCount(0);
-      await expect(page.getByText("Rondas")).toBeVisible();
+      await expect(page.getByText("Rondas", { exact: true })).toBeVisible();
       return;
     case "trivia":
       for (let i = 0; i < players; i++) {

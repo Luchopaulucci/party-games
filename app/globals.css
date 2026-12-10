@@ -843,9 +843,6 @@ select:focus-visible {
 .lobby-local > .btn-primary,
 .lobby-screen .btn-primary {
   margin-top: auto;
-  position: sticky;
-  bottom: max(12px, env(safe-area-inset-bottom, 0px));
-  z-index: 4;
 }
 
 .lobby-local .card {

@@ -173,7 +173,7 @@ test.describe("layout márgenes", () => {
           await expect(page.getByTestId("color-picker-trigger")).toHaveCount(0);
           await expect(page.getByRole("button", { name: "fuiste" })).toHaveCount(0);
           await expect(page.getByRole("button", { name: "Agregar" })).toHaveCount(0);
-          await expect(page.getByText("Rondas")).toBeVisible();
+          await expect(page.getByText("Rondas", { exact: true })).toBeVisible();
           await assertLayout(page);
           continue;
         }
