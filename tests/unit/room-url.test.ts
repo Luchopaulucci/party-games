@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  codeFromScan,
   legacySalaRedirect,
   parseRoomCode,
   roomPagePath,
@@ -31,6 +32,18 @@ describe("rutas de sala", () => {
     expect(legacySalaRedirect("xyzz", { name: "Meli", resume: "1" })).toBe(
       "/online/sala?code=XYZZ&name=Meli&resume=1",
     );
+  });
+
+  it("un QR de sala deja el código y el juego para entrar al lobby", () => {
+    expect(codeFromScan("https://la-previa.example/online?code=abcd&game=tutti")).toEqual({
+      code: "ABCD",
+      game: "tutti",
+    });
+    expect(codeFromScan("/online/sala?code=WXYZ")).toEqual({ code: "WXYZ", game: null });
+    expect(codeFromScan("m7qk")).toEqual({ code: "M7QK", game: null });
+    expect(codeFromScan("https://example.com")).toBeNull();
+    expect(codeFromScan("hola")).toBeNull();
+    expect(codeFromScan("IIII")).toBeNull();
   });
 
   it("el origen del QR prioriza NEXT_PUBLIC_WEB_ORIGIN y no usa capacitor://", () => {

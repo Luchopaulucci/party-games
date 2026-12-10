@@ -1,3 +1,5 @@
+import { normalizeRoomCode } from "@/shared/protocol";
+
 export function parseRoomCode(raw: string | null | undefined): string | undefined {
   if (!raw) return undefined;
   const code = raw.trim();
@@ -56,4 +58,22 @@ export function legacySalaRedirect(
   if (parsed) next.code = parsed;
   else if (search.code) next.code = search.code;
   return roomPagePath(next);
+}
+
+export function codeFromScan(raw: string): { code: string; game: string | null } | null {
+  const text = raw.trim();
+  if (!text) return null;
+  if (text.includes("code=")) {
+    try {
+      const url = new URL(text, "https://party-pack.local");
+      const code = normalizeRoomCode(url.searchParams.get("code"));
+      if (!code) return null;
+      const game = url.searchParams.get("game")?.trim();
+      return { code, game: game || null };
+    } catch {
+      return null;
+    }
+  }
+  const code = normalizeRoomCode(text);
+  return code ? { code, game: null } : null;
 }
