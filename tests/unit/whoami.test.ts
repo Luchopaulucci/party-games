@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { filterWhoAmI, WHOAMI_CHARACTERS } from "@/shared/games/whoami/characters";
-import { guessMatches, whoamiEngine, type WhoAmIState } from "@/shared/games/whoami/logic";
+import {
+  guessMatches,
+  whoamiEngine,
+  type WhoAmIPrivateView,
+  type WhoAmIPublicView,
+  type WhoAmIState,
+} from "@/shared/games/whoami/logic";
 import { mulberry32 } from "@/shared/rng";
 import type { GameContext } from "@/shared/types";
 
@@ -26,8 +32,8 @@ describe("whoami", () => {
 
   it("al empezar el que le toca no ve el personaje", () => {
     const state = whoamiEngine.createState(ctx);
-    const turn = whoamiEngine.privateView(state, "t") as { character: string | null; isTurn: boolean };
-    const other = whoamiEngine.privateView(state, "p2") as { character: string | null };
+    const turn = whoamiEngine.privateView(state, "t") as WhoAmIPrivateView;
+    const other = whoamiEngine.privateView(state, "p2") as WhoAmIPrivateView;
     const pub = JSON.stringify(whoamiEngine.publicView(state));
     expect(state.phase).toBe("place");
     expect(turn.isTurn).toBe(true);
@@ -42,13 +48,13 @@ describe("whoami", () => {
     expect(state.phase).toBe("place");
     expect(state.currentId).toBe("p2");
     expect(state.turns).toEqual([{ playerId: "t", character: "Zlatan Testosterone", guessed: true }]);
-    expect(whoamiEngine.privateView(state, "p2").character).toBeNull();
+    expect((whoamiEngine.privateView(state, "p2") as WhoAmIPrivateView).character).toBeNull();
 
     state = playTurn(state, false);
     state = playTurn(state, true);
     expect(whoamiEngine.isFinished(state)).toBe(true);
     expect(whoamiEngine.scores(state)).toEqual({ t: 1, p3: 1 });
-    expect(whoamiEngine.publicView(state).turns).toHaveLength(3);
+    expect((whoamiEngine.publicView(state) as WhoAmIPublicView).turns).toHaveLength(3);
   });
 
   it("filtra packs reales y un veredicto fuera de tiempo no cierra", () => {
