@@ -2393,6 +2393,74 @@ select:focus-visible {
   word-break: keep-all;
 }
 
+.chain-result .result-hero-long,
+.chain-result .guess-slider-value .big {
+  max-width: 16ch;
+  font-size: clamp(2.15rem, 11vw, 3.35rem);
+  line-height: 0.92;
+}
+
+.chain-result .guess-card {
+  display: grid;
+  gap: 0;
+  background: var(--color-sky);
+}
+
+.chain-beats {
+  display: grid;
+  gap: 8px;
+}
+
+.chain-beat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-carbon);
+  border-radius: 18px;
+  background: var(--color-sun);
+  color: var(--color-carbon);
+}
+
+.chain-beat.is-seed {
+  background: var(--color-paper);
+}
+
+.chain-beat-word,
+.chain-beat-who {
+  margin: 0;
+}
+
+.chain-beat-word {
+  min-width: 0;
+  font-family: "Bowlby One", var(--font-display), "Arial Black", Impact, sans-serif;
+  font-size: clamp(1.2rem, 5.2vw, 1.7rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.chain-beat-who {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+  max-width: 46%;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: right;
+}
+
+.chain-beat-who span:last-child {
+  overflow-wrap: anywhere;
+}
+
 .closest-result {
   position: relative;
   isolation: isolate;

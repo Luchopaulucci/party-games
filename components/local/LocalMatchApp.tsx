@@ -304,7 +304,7 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
         <GameResult gameId={match.gameId} publicView={view.public} players={match.players} />
       ) : null}
 
-      {finished && (match.options.rounds ?? 1) > 1 && match.roundLog.length > 0 ? (
+      {finished && match.roundLog.length > 0 && match.gameId !== "cadena" && (match.options.rounds ?? 1) > 1 ? (
         <RoundTable players={match.players} rounds={match.roundLog} />
       ) : null}
 

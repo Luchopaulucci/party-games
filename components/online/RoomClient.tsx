@@ -319,7 +319,7 @@ export function RoomClient({
           {finished && !closestResult && state.gameId ? (
             <GameResult gameId={state.gameId} publicView={state.public} players={state.players} />
           ) : null}
-          {finished && (state.options?.rounds ?? 1) > 1 && (state.roundLog?.length ?? 0) > 0 ? (
+          {finished && (state.roundLog?.length ?? 0) > 0 && state.gameId !== "cadena" && (state.options?.rounds ?? 1) > 1 ? (
             <RoundTable players={state.players} rounds={state.roundLog ?? []} />
           ) : null}
           {finished ? null : (

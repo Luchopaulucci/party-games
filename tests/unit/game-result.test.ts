@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { chainEngine } from "@/shared/games/chain/logic";
 import { emojiEngine } from "@/shared/games/emoji/logic";
 import { phraseEngine } from "@/shared/games/phrase/logic";
 import { reflexEngine } from "@/shared/games/reflex/logic";
@@ -85,5 +86,29 @@ describe("cierre de ronda", () => {
     expect(model?.rows.find((row) => row.playerId === "a")).toMatchObject({ value: "2", points: 2 });
     expect(model?.rows.find((row) => row.playerId === "b")).toMatchObject({ value: "1", points: 1 });
     expect(model?.rows.find((row) => row.playerId === "c")).toMatchObject({ value: "0", points: 0 });
+  });
+
+  it("en cadena la frase queda en orden y dice quién escribió cada parte", () => {
+    const ids = ["a", "b"];
+    const c = {
+      playerIds: ids,
+      rng: mulberry32(5),
+      seed: { word: "río" },
+      now: () => 1_000_000,
+    };
+    let state = chainEngine.createState(c);
+    state = chainEngine.reduce(state, { type: "word", payload: { text: "lleno de" } }, "a", c);
+    state = chainEngine.reduce(state, { type: "word", payload: { text: "pitos waskeados" } }, "b", c);
+    const model = buildGameResult("cadena", chainEngine.publicView(state), [
+      { id: "a", name: "xokas" },
+      { id: "b", name: "vegeta777" },
+    ]);
+    expect(model?.hero).toBe("río lleno de pitos waskeados");
+    expect(model?.headline).toBe("");
+    expect(model?.pieces?.map((piece) => [piece.text, piece.author])).toEqual([
+      ["río", "Arranque"],
+      ["lleno de", "xokas"],
+      ["pitos waskeados", "vegeta777"],
+    ]);
   });
 });

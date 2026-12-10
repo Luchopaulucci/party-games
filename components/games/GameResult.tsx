@@ -16,10 +16,11 @@ export function GameResult({
   const model = buildGameResult(gameId, publicView, players);
   if (!model) return null;
   const heroLong = /[a-záéíóúñ]/i.test(model.hero) && model.hero.length > 8;
+  const chain = model.pieces;
   return (
     <div className="play-bleed">
       <div className="play-stage-root">
-        <div className="guess-stage guess-reveal" data-testid="game-result">
+        <div className={`guess-stage guess-reveal${chain ? " chain-result" : ""}`} data-testid="game-result">
           <div className="guess-stage-board">
             <p className="guess-stage-kicker">{model.kicker}</p>
             {model.prompt ? <p className="guess-reveal-prompt">{model.prompt}</p> : null}
@@ -29,7 +30,25 @@ export function GameResult({
             {model.caption ? <p className="guess-reveal-unit">{model.caption}</p> : null}
           </div>
           <div className="guess-card">
-            <p className="guess-stage-meta">{model.headline}</p>
+            {model.headline ? <p className="guess-stage-meta">{model.headline}</p> : null}
+            {chain ? (
+              <div className="chain-beats">
+                {chain.map((piece, index) => {
+                  const player = players.find((item) => item.id === piece.playerId);
+                  const seed = piece.playerId === "mesa";
+                  return (
+                    <div className={`chain-beat${seed ? " is-seed" : ""}`} key={`${piece.playerId}-${index}`}>
+                      <p className="chain-beat-word">{piece.text}</p>
+                      <p className="chain-beat-who">
+                        <span className="swatch" style={{ background: seed ? "var(--color-lavender)" : playerColor(player ?? { id: piece.playerId }, index) }} />
+                        <span>{piece.author}</span>
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
+            {chain ? null : (
             <div className="guess-reveal-list">
               {model.rows.map((row, index) => {
                 const player = players.find((item) => item.id === row.playerId);
@@ -50,6 +69,7 @@ export function GameResult({
                 );
               })}
             </div>
+            )}
           </div>
         </div>
       </div>

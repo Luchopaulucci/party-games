@@ -31,6 +31,12 @@ export interface GameResultRow {
   best: boolean;
 }
 
+export interface GameResultPiece {
+  playerId: string;
+  text: string;
+  author: string;
+}
+
 export interface GameResultModel {
   kicker: string;
   prompt?: string;
@@ -38,6 +44,7 @@ export interface GameResultModel {
   caption?: string;
   headline: string;
   rows: GameResultRow[];
+  pieces?: GameResultPiece[];
 }
 
 function nameOf(players: ResultPlayer[], id: string): string {
@@ -279,17 +286,27 @@ function lieResult(view: LiePublicView, players: ResultPlayer[]): GameResultMode
 }
 
 function chainResult(view: ChainPublicView, players: ResultPlayer[]): GameResultModel {
-  const words = (view.chain ?? []).filter((word) => word.playerId !== "mesa");
-  return pack(
-    { kicker: "La cadena", hero: view.phrase ?? "—" },
-    words.map((word) => ({
-      playerId: word.playerId,
-      label: "Dijo",
-      value: word.text,
-      points: 1,
-    })),
-    players,
-  );
+  const chain = view.chain ?? [];
+  const pieces = chain.map((word) => ({
+    playerId: word.playerId,
+    text: word.text,
+    author: word.playerId === "mesa" ? "Arranque" : nameOf(players, word.playerId),
+  }));
+  return {
+    kicker: "La cadena",
+    hero: view.phrase ?? "—",
+    headline: "",
+    pieces,
+    rows: pieces
+      .filter((piece) => piece.playerId !== "mesa")
+      .map((piece) => ({
+        playerId: piece.playerId,
+        label: "Dijo",
+        value: piece.text,
+        points: 1,
+        best: false,
+      })),
+  };
 }
 
 function whoResult(view: WhoAmIPublicView, players: ResultPlayer[]): GameResultModel {
