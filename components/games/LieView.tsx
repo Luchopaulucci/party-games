@@ -38,8 +38,8 @@ export function LieView({
   if (publicView.phase === "vote") {
     if (privateView.isStoryteller) {
       return (
-        <div className="stack">
-          <p className="lead">Ahora votan los demás. El último voto revela.</p>
+        <div className="stack lie-play">
+          <p className="lie-turn">Ahora votan los demás. El último voto revela.</p>
           {local ? (
             <button className="btn btn-primary" type="button" onClick={() => onAction("pass-phone")}>
               Listo, pasá el celu
@@ -49,20 +49,22 @@ export function LieView({
       );
     }
     return (
-      <div className="stack">
-        <p className="lead">¿Cuál es el verso de {nameOf(publicView.storytellerId)}?</p>
-        {(publicView.statements ?? []).map((s, i) => (
-          <button
-            key={`${i}-${s}`}
-            className="btn btn-ghost"
-            type="button"
-            disabled={privateView.myVote != null}
-            onClick={() => onAction("vote", { index: i })}
-          >
-            {s}
-            {privateView.myVote === String(i) ? " · tu voto" : ""}
-          </button>
-        ))}
+      <div className="stack lie-play">
+        <p className="lie-turn">¿Cuál es el verso de {nameOf(publicView.storytellerId)}?</p>
+        <div className="stack lie-options">
+          {(publicView.statements ?? []).map((s, i) => (
+            <button
+              key={`${i}-${s}`}
+              className={`btn lie-option${privateView.myVote === String(i) ? " is-mine" : ""}`}
+              type="button"
+              disabled={privateView.myVote != null}
+              onClick={() => onAction("vote", { index: i })}
+            >
+              {s}
+              {privateView.myVote === String(i) ? " · tu voto" : ""}
+            </button>
+          ))}
+        </div>
         {local ? null : (
           <p className="lead">
             Votos: {publicView.votedIds.length}/{Math.max(0, players.length - 1)}. El último revela.
@@ -74,17 +76,17 @@ export function LieView({
 
   if (!privateView.isStoryteller) {
     return (
-      <p className="lead">
+      <p className="lie-wait">
         Esperá que {nameOf(publicView.storytellerId)} arme las tres frases. Una es chamuyo.
       </p>
     );
   }
 
   return (
-    <div className="stack">
-      <p className="lead">Tres frases. Marcá la mentira. Después se pasa el teléfono y votan.</p>
+    <div className="stack lie-play">
+      <p className="lie-turn">Tres frases. Marcá la mentira. Después se pasa el teléfono y votan.</p>
       {statements.map((s, i) => (
-        <label key={i}>
+        <label key={i} className={`lie-field lie-field-${i}`}>
           {i + 1}
           <input
             value={s}
@@ -92,7 +94,7 @@ export function LieView({
           />
         </label>
       ))}
-      <label>
+      <label className="lie-pick">
         ¿Cuál es la mentira?
         <select value={lieIndex} onChange={(e) => setLieIndex(Number(e.target.value))}>
           <option value={0}>1</option>

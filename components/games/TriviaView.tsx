@@ -5,7 +5,6 @@ import type { TriviaPrivateView, TriviaPublicView } from "@/shared/games/trivia/
 export function TriviaView({
   publicView,
   privateView,
-  isHost,
   local,
   onAction,
 }: {
@@ -18,38 +17,35 @@ export function TriviaView({
 }) {
   if (publicView.phase === "reveal") {
     return (
-      <div className="stack">
-        <p className="prompt">{publicView.prompt}</p>
-        <p className="lead">La buena era: {publicView.options[publicView.correct ?? 0]}</p>
+      <div className="stack trivia-play">
+        <p className="prompt trivia-prompt">{publicView.prompt}</p>
+        <p className="lead trivia-answer">La buena era: {publicView.options[publicView.correct ?? 0]}</p>
       </div>
     );
   }
 
   return (
-    <div className="stack">
-      <p className="prompt">{publicView.prompt}</p>
-      <p className="lead">Preguntados express. Pensá menos, tocá más.</p>
-      {publicView.options.map((opt, i) => (
-        <button
-          key={opt}
-          className="btn btn-ghost"
-          type="button"
-          data-testid="trivia-option"
-          disabled={privateView.myAnswer !== null}
-          onClick={() => onAction("answer", { index: i })}
-        >
-          {opt}
-          {privateView.myAnswer === i ? " · tu palo" : ""}
-        </button>
-      ))}
+    <div className="stack trivia-play">
+      <p className="lead trivia-kicker">Preguntados express. Pensá menos, tocá más.</p>
+      <p className="prompt trivia-prompt">{publicView.prompt}</p>
+      <div className="stack trivia-options">
+        {publicView.options.map((opt, i) => (
+          <button
+            key={opt}
+            className={`btn trivia-option${privateView.myAnswer === i ? " is-mine" : ""}`}
+            type="button"
+            data-testid="trivia-option"
+            disabled={privateView.myAnswer !== null}
+            onClick={() => onAction("answer", { index: i })}
+          >
+            {opt}
+            {privateView.myAnswer === i ? " · tu palo" : ""}
+          </button>
+        ))}
+      </div>
       {local ? null : (
-        <p className="lead">Ya contestaron {publicView.submittedIds.length}</p>
+        <p className="lead trivia-kicker">Ya contestaron {publicView.submittedIds.length}</p>
       )}
-      {isHost ? (
-        <button className="btn btn-gold" type="button" onClick={() => onAction("reveal")}>
-          Revelar
-        </button>
-      ) : null}
     </div>
   );
 }

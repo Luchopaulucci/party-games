@@ -5,6 +5,7 @@ import {
   createLocalMatch,
   localAction,
   localView,
+  nextLocalRound,
   resetLocalToLobby,
   startLocalGame,
 } from "@/lib/local-match";
@@ -60,6 +61,30 @@ describe("salida local sin fantasmas", () => {
     });
     const next = advancePass(playing, applied, "write");
     expect(next.passIndex).not.toBe(playing.passIndex);
+  });
+
+  it("cada ronda queda en la tabla y un juego nuevo la vacía", () => {
+    const created = createLocalMatch(["Lucho", "Meli"]);
+    const first = startLocalGame(created, "closest", { options: { timerSec: 0, rounds: 3 } });
+    expect(typeof first).not.toBe("string");
+    if (typeof first === "string") return;
+    const done = localAction(first, first.players[0]!.id, { type: "reveal" });
+    expect(done.status).toBe("finished");
+    expect(done.roundLog).toHaveLength(1);
+
+    const again = nextLocalRound(done);
+    expect(typeof again).not.toBe("string");
+    if (typeof again === "string") return;
+    expect(again.roundLog).toHaveLength(1);
+    const doneAgain = localAction(again, again.players[0]!.id, { type: "reveal" });
+    expect(doneAgain.roundLog).toHaveLength(2);
+
+    const fresh = startLocalGame(resetLocalToLobby(created.players), "closest", {
+      options: { timerSec: 0, rounds: 3 },
+    });
+    expect(typeof fresh).not.toBe("string");
+    if (typeof fresh === "string") return;
+    expect(fresh.roundLog).toEqual([]);
   });
 
   it("tutti y preferís no arrancan en local", () => {

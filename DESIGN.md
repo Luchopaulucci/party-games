@@ -1,9 +1,9 @@
-# La Previa — Style Reference (Slush)
+# PartyPack — Style Reference (Slush)
 
 > Inflatable sticker universe on pastel paper. A sticker-book on the kitchen table: cut-out blobs, fat type, one black CTA.
 
 **Theme:** light  
-**Wordmark:** `LA PREVIA` (Bowlby One, all-caps). Black on paper. A circular black-outline mark can sit beside it.
+**Wordmark:** `PARTYPACK` (Bowlby One, all-caps). Black on paper, with Pack on a sun sticker. A circular black-outline mark can sit beside it.
 
 Reemplaza el sistema Kippo (PR #18). Luciano lo rechazó: demasiado aire, no se entiende, feo. Este sistema prioriza **densidad compacta** y **jerarquía de un vistazo** en celu 375px.
 

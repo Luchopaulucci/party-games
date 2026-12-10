@@ -1,12 +1,13 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
+import { useGSAP as useGsapHook } from "@gsap/react";
+import gsapCore from "gsap";
 
-gsap.registerPlugin(useGSAP);
+gsapCore.registerPlugin(useGsapHook);
+
+export const gsap = gsapCore;
+export const useGSAP = useGsapHook;
 
 if (typeof window !== "undefined") {
-  (window as Window & { gsap?: typeof gsap }).gsap = gsap;
+  (window as Window & { gsap?: typeof gsapCore }).gsap = gsapCore;
 }
-
-export { gsap, useGSAP };

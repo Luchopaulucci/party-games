@@ -17,6 +17,7 @@ export interface TriviaPublicView {
   options: string[];
   submittedIds: string[];
   correct?: number;
+  picks?: Record<string, number>;
 }
 
 export interface TriviaPrivateView {
@@ -68,7 +69,10 @@ export const triviaEngine: GameEngine<TriviaState> = {
       options: state.question.options,
       submittedIds: Object.keys(state.answers),
     };
-    if (state.phase === "reveal") view.correct = state.question.correct;
+    if (state.phase === "reveal") {
+      view.correct = state.question.correct;
+      view.picks = state.answers;
+    }
     return view;
   },
 

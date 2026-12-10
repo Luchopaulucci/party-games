@@ -1,8 +1,8 @@
 {
   "name": "party-games",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Juegos de previa para el celu. Online con salas o pasate el teléfono.",
+  "description": "Juegos para la juntada. Online con salas o pasate el teléfono.",
   "scripts": {
     "dev": "concurrently -k -n web,socket -c cyan,magenta \"next dev --port 3000\" \"tsx watch server/index.ts\"",
     "dev:web": "next dev --port 3000",

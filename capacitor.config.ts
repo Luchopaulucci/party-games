@@ -4,7 +4,7 @@ export function createCapacitorConfig(env: NodeJS.Dict<string> = process.env): C
   const dev = env.CAP_DEV === "1";
   return {
     appId: "com.luchopaulucci.laprevia",
-    appName: "La Previa",
+    appName: "PartyPack",
     webDir: "out",
     server: {
       androidScheme: "https",

@@ -37,11 +37,11 @@ describe("más o menos", () => {
     expect(higherLowerEngine.privateView(state, "a")).toEqual({ isYourTurn: true });
   });
 
-  it("da 3 puntos al que clava", () => {
+  it("da 2 puntos al que clava si es el único que tiró", () => {
     let state = higherLowerEngine.createState(ctx);
     state = higherLowerEngine.reduce(state, { type: "guess", payload: { value: 42 } }, "a", ctx);
     expect(higherLowerEngine.isFinished(state)).toBe(true);
-    expect(higherLowerEngine.scores(state)).toEqual({ a: 3 });
+    expect(higherLowerEngine.scores(state)).toEqual({ a: 2 });
     expect((higherLowerEngine.publicView(state) as { secret: number }).secret).toBe(42);
   });
 });

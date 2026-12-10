@@ -19,6 +19,7 @@ export interface LiePublicView {
   votedIds: string[];
   lieIndex?: number;
   totals?: { id: string; count: number }[];
+  picks?: { playerId: string; index: number }[];
 }
 
 export interface LiePrivateView {
@@ -95,6 +96,10 @@ export const lieEngine: GameEngine<LieState> = {
     if (state.phase === "reveal") {
       view.lieIndex = state.lieIndex ?? undefined;
       view.totals = totalsFromVotes(state.votes);
+      view.picks = Object.entries(state.votes).map(([playerId, index]) => ({
+        playerId,
+        index: Number(index),
+      }));
     }
     return view;
   },

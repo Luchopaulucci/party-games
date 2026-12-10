@@ -4,13 +4,13 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "La Previa",
-    short_name: "La Previa",
+    name: "PartyPack",
+    short_name: "PartyPack",
     description: "Juegos de celu para la juntada. Online o pasate el teléfono.",
     start_url: "/",
     display: "standalone",
     background_color: "#000000",
-    theme_color: "#000000",
+    theme_color: "#dceeff",
     lang: "es-AR",
     icons: [
       {

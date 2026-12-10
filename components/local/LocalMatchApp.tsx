@@ -4,11 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import { CategoryFilters } from "@/components/CategoryFilters";
 import { ColorDots } from "@/components/ColorDots";
 import { FxToggle } from "@/components/FxToggle";
-import { HowToPlay } from "@/components/HowToPlay";
-import { PlayerList } from "@/components/PlayerList";
-import { PodiumScreen } from "@/components/PodiumScreen";
+import { RoundTable } from "@/components/RoundTable";
 import { RoomOptions, gameUsesCategories } from "@/components/RoomOptions";
 import { ActiveGame } from "@/components/games/ActiveGame";
+import { ClosestReveal, isClosestReveal } from "@/components/games/ClosestView";
+import { GameResult } from "@/components/games/GameResult";
 import { PassPhone } from "@/components/play/PassPhone";
 import { playFx } from "@/lib/fx";
 import { CATEGORIES, type Category } from "@/shared/games/closest/premise-types";
@@ -150,20 +150,40 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
   }
 
   if (!match) {
+    const roundsOnly = gameId === "yo-nunca";
     return (
       <div className="stack lobby-local">
-        <p className="pill">
-          {meta.emoji} {meta.name}
-        </p>
         <h1>Lobby</h1>
-        <p className="lead">
-          Mínimo {minNeeded}, máximo {MAX_LOCAL_PLAYERS}. El color se asigna solo.
-        </p>
+        {roundsOnly ? (
+          <p className="lead">Un celu para todos. Elegí cuántas rondas.</p>
+        ) : (
+          <p className="lead">
+            Mínimo {minNeeded}, máximo {MAX_LOCAL_PLAYERS}. El color se asigna solo.
+          </p>
+        )}
 
         <div className="card stack">
-          <p className="kicker">
-            Jugadores ({players.length}/{MAX_LOCAL_PLAYERS})
-          </p>
+          {roundsOnly ? null : (
+          <>
+          <div className="lobby-roster">
+            <div className="lobby-roster-top">
+              <p className="lobby-roster-title">Jugadores</p>
+              <p className="lobby-roster-count" aria-label={`${players.length} de ${MAX_LOCAL_PLAYERS}`}>
+                <b>{players.length}</b>
+                <span>/{MAX_LOCAL_PLAYERS}</span>
+              </p>
+            </div>
+            <div
+              className="lobby-roster-meter"
+              role="meter"
+              aria-valuenow={players.length}
+              aria-valuemin={0}
+              aria-valuemax={MAX_LOCAL_PLAYERS}
+              aria-label={`${players.length} de ${MAX_LOCAL_PLAYERS} jugadores`}
+            >
+              <span style={{ width: `${(players.length / MAX_LOCAL_PLAYERS) * 100}%` }} />
+            </div>
+          </div>
           {players.map((p) => {
             const taken = players.filter((x) => x.id !== p.id).map((x) => x.color);
             return (
@@ -193,33 +213,32 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
             );
           })}
           <form
-            className="row"
+            className="player player-row"
             onSubmit={(e) => {
               e.preventDefault();
               addPlayer();
             }}
           >
-            <label style={{ flex: 1 }}>
-              Sumá a alguien
-              <input
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder="Nombre o apodo"
-                disabled={players.length >= MAX_LOCAL_PLAYERS}
-              />
-            </label>
-            <button
-              className="btn btn-gold"
-              type="submit"
-              style={{ alignSelf: "end", width: "auto" }}
+            <input
+              className="player-name-input"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Nombre o apodo"
+              aria-label="Sumá a alguien"
               disabled={players.length >= MAX_LOCAL_PLAYERS}
-            >
+            />
+            <button className="btn btn-ghost btn-fuiste" type="submit" disabled={players.length >= MAX_LOCAL_PLAYERS}>
               Agregar
             </button>
           </form>
+          </>
+          )}
           {readyPlayers.length < minNeeded ? (
-            <p className="category-hint">
-              Faltan jugadores para arrancar ({readyPlayers.length}/{minNeeded}).
+            <p className="lobby-need" role="status">
+              <b>Faltan jugadores para arrancar</b>
+              <span>
+                {readyPlayers.length}/{minNeeded}
+              </span>
             </p>
           ) : null}
           {gameUsesCategories(gameId) ? (
@@ -232,8 +251,8 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
               onPicante={() => setPicante((v) => !v)}
             />
           ) : null}
-          <RoomOptions value={options} onChange={setOptions} gameId={gameId} />
-          <FxToggle />
+          <RoomOptions value={options} onChange={setOptions} gameId={gameId} roundsOnly={roundsOnly} />
+          {roundsOnly ? null : <FxToggle />}
         </div>
 
         <button className="btn btn-primary" type="button" disabled={!canStart} onClick={begin}>
@@ -243,7 +262,6 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
     );
   }
 
-  const playingMeta = match.gameId ? getGameMeta(match.gameId) : meta;
   const viewer = currentPlayer ?? match.players[0]!;
   const view = localView(match, viewer.id);
   const needsGate = match.status === "playing" && match.revealQueue.length > 0 && unlocked !== viewer.id;
@@ -253,31 +271,45 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
   }
 
   const impostorPlay = match.gameId === "impostor";
+  const closestPlay = match.gameId === "closest" && match.status === "playing";
+  const reflexPlay = match.gameId === "reflejos" && match.status === "playing";
+  const neverPlay = match.gameId === "yo-nunca" && match.status === "playing";
+  const higherPlay = match.gameId === "mas-o-menos" && match.status === "playing";
+  const emojiPlay = match.gameId === "emoji" && match.status === "playing";
+  const bleedPlay = closestPlay || reflexPlay || neverPlay || higherPlay || emojiPlay;
+  const finished = match.status === "finished";
+  const closestResult = finished && match.gameId === "closest" && isClosestReveal(view.public);
 
   return (
-    <div className={impostorPlay ? "stack play-fill" : "stack"}>
-      <p className="pill">
-        <span className="pill-name">
-          {playingMeta?.emoji} {playingMeta?.name}
-        </span>
-        {impostorPlay ? null : <span className="pill-mode">Pasando el celu</span>}
-      </p>
+    <div
+      className={
+        bleedPlay
+          ? `stack play-fill play-fill-bleed${neverPlay ? " never-screen" : ""}${emojiPlay ? " emoji-screen" : ""}`
+          : finished
+            ? "stack closest-result"
+            : impostorPlay
+              ? "stack play-fill"
+              : "stack"
+      }
+    >
+      {closestResult && isClosestReveal(view.public) ? (
+        <div className="play-bleed">
+          <div className="play-stage-root">
+            <ClosestReveal publicView={view.public} players={match.players} />
+          </div>
+        </div>
+      ) : null}
 
-      <div className="card stack">
-        {playingMeta?.howTo ? <HowToPlay text={playingMeta.howTo} /> : null}
-        {match.status === "finished" ? (
-          <>
-            <PodiumScreen
-              players={match.players}
-              youId={viewer.id}
-              nightLabel={match.options.night ? "Noche de juegos" : null}
-            />
-            <div className="card stack">
-              <h3>Tabla</h3>
-              <PlayerList players={match.players} youId={viewer.id} showScores />
-            </div>
-          </>
-        ) : null}
+      {finished && !closestResult && match.gameId ? (
+        <GameResult gameId={match.gameId} publicView={view.public} players={match.players} />
+      ) : null}
+
+      {finished && (match.options.rounds ?? 1) > 1 && match.roundLog.length > 0 ? (
+        <RoundTable players={match.players} rounds={match.roundLog} />
+      ) : null}
+
+      {finished ? null : (
+      <div className={bleedPlay ? "play-bleed" : match.gameId === "votacion" ? "card stack vote-card" : match.gameId === "trivia" ? "card stack trivia-card" : match.gameId === "whoami" ? "card stack whoami-card" : match.gameId === "impostor" ? "card stack impostor-card" : match.gameId === "espia" ? "card stack spy-card" : match.gameId === "mentira" ? "card stack lie-card" : match.gameId === "completa-frase" ? "card stack phrase-card" : match.gameId === "tutti" ? "card stack stop-card" : match.gameId === "cadena" ? "card stack chain-card" : "card stack"}>
         {match.status !== "finished" ? (
           <ActiveGame
             gameId={match.gameId!}
@@ -296,6 +328,10 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
                 return;
               }
               const applied = localAction(match, viewer.id, { type, payload });
+              if (applied.gameId === "yo-nunca" && applied.status === "finished") {
+                exitToLobby();
+                return;
+              }
               if (applied.status === "finished" && match.status !== "finished") playFx("reveal");
               const next = advancePass(match, applied, type);
               if (next.passIndex !== match.passIndex) setUnlocked(null);
@@ -306,7 +342,7 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
         {match.status === "playing" &&
         match.revealQueue.length > 1 &&
         match.gameId &&
-        !["mentira", "impostor", "emoji", "completa-frase", "votacion", "trivia", "espia"].includes(
+        !["mentira", "impostor", "emoji", "completa-frase", "votacion", "trivia", "espia", "closest", "mas-o-menos", "reflejos", "yo-nunca"].includes(
           match.gameId,
         ) ? (
           <button
@@ -322,6 +358,7 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
           </button>
         ) : null}
       </div>
+      )}
 
       {match.status === "finished" ? (
         <div className="row">
@@ -336,7 +373,11 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
               persist(next);
             }}
           >
-            {match.options.night ? "Siguiente de la noche" : "Otra ronda"}
+            {match.options.night
+              ? "Siguiente de la noche"
+              : (match.options.rounds ?? 1) > 1 && match.roundLog.length < (match.options.rounds ?? 1)
+                ? "Siguiente ronda"
+                : "Otra ronda"}
           </button>
           <button className="btn btn-ghost" type="button" onClick={exitToLobby}>
             Al lobby

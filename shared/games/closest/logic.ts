@@ -1,3 +1,4 @@
+import { podiumScores } from "../../scoring";
 import type { GameAction, GameContext, GameEngine, ScoreMap } from "../../types";
 import { pickRandom } from "../../rng";
 import { CLOSEST_QUESTIONS, type ClosestQuestion } from "./questions";
@@ -54,24 +55,8 @@ export function scoreClosestRound(
     points: 0,
   }));
   entries.sort((a, b) => a.distance - b.distance || a.playerId.localeCompare(b.playerId));
-
-  if (entries.length === 0) return entries;
-
-  const best = entries[0]!.distance;
-  const winners = entries.filter((e) => e.distance === best);
-  const winnerPoints = winners.length === 1 ? 3 : 2;
-  for (const row of winners) {
-    row.points = winnerPoints;
-    if (row.distance === 0) row.points += 2;
-  }
-
-  const secondDistance = entries.find((e) => e.distance > best)?.distance;
-  if (secondDistance !== undefined && winners.length === 1) {
-    for (const row of entries) {
-      if (row.distance === secondDistance) row.points += 1;
-    }
-  }
-
+  const awarded = podiumScores(entries.map((row) => ({ id: row.playerId, key: row.distance })));
+  for (const row of entries) row.points = awarded[row.playerId] ?? 0;
   return entries;
 }
 

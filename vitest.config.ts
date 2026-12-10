@@ -11,5 +11,6 @@ export default defineConfig({
     environment: "node",
     testTimeout: 20_000,
     hookTimeout: 20_000,
+    exclude: ["**/node_modules/**", "**/dist/**", "party-games/**"],
   },
 });

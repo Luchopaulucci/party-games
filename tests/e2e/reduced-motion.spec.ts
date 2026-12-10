@@ -28,7 +28,7 @@ test.describe("prefers-reduced-motion", () => {
       const gsapRef = (window as Window & { gsap?: { globalTimeline: { getChildren: (a?: boolean, b?: boolean, c?: boolean) => { isActive: () => boolean }[] } } }).gsap;
       const kids = gsapRef?.globalTimeline.getChildren(true, true, true) ?? [];
       const gsapActive = kids.filter((t) => t.isActive()).length;
-      const word = document.querySelector(".wordmark-previa");
+      const word = document.querySelector(".wordmark-pack");
       const opacity = word ? Number(getComputedStyle(word).opacity) : 1;
       return { css, gsapActive, opacity };
     });

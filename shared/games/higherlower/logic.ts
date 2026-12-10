@@ -1,3 +1,4 @@
+import { podiumScores } from "../../scoring";
 import type { GameContext, GameEngine, ScoreMap } from "../../types";
 import { pickRandom } from "../../rng";
 import { HIGHER_LOWER_PROMPTS } from "./prompts";
@@ -148,8 +149,14 @@ export const higherLowerEngine: GameEngine<HigherLowerState> = {
   },
 
   scores(state): ScoreMap {
-    if (state.winnerId) return { [state.winnerId]: 3 };
-    return {};
+    if (state.phase !== "done") return {};
+    const best = new Map<string, number>();
+    for (const guess of state.guesses) {
+      const distance = Math.abs(guess.value - state.secret);
+      const previous = best.get(guess.playerId);
+      if (previous == null || distance < previous) best.set(guess.playerId, distance);
+    }
+    return podiumScores([...best].map(([id, key]) => ({ id, key })));
   },
 
   usedContentId(state) {

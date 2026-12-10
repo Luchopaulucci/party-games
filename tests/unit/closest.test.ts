@@ -10,16 +10,17 @@ const ctx = {
 };
 
 describe("closest scoring", () => {
-  it("le da 3 al más cercano y 1 al segundo", () => {
+  it("le da 2 al más cercano y 1 al segundo cuando son 3", () => {
     const ranking = scoreClosestRound({ a: 5, b: 10, c: 100 }, 4);
-    expect(ranking[0]).toMatchObject({ playerId: "a", points: 3 });
+    expect(ranking[0]).toMatchObject({ playerId: "a", points: 2 });
     expect(ranking.find((r) => r.playerId === "b")?.points).toBe(1);
     expect(ranking.find((r) => r.playerId === "c")?.points).toBe(0);
   });
 
-  it("bonifica el número exacto", () => {
+  it("en un duelo solo suma el más cerca", () => {
     const ranking = scoreClosestRound({ a: 4, b: 8 }, 4);
-    expect(ranking[0]).toMatchObject({ playerId: "a", points: 5 });
+    expect(ranking[0]).toMatchObject({ playerId: "a", points: 2 });
+    expect(ranking.find((r) => r.playerId === "b")?.points).toBe(0);
   });
 
   it("reparte si hay empate de cercanía", () => {
@@ -47,7 +48,8 @@ describe("closest engine privacy", () => {
     state = closestEngine.reduce(state, { type: "guess", payload: { value: 9 } }, "b", ctx);
     state = closestEngine.reduce(state, { type: "guess", payload: { value: 1 } }, "c", ctx);
     expect(closestEngine.isFinished(state)).toBe(true);
-    expect(closestEngine.scores(state).a).toBe(5);
+    expect(closestEngine.scores(state).a).toBe(2);
+    expect(closestEngine.scores(state).c).toBe(1);
     expect((closestEngine.publicView(state) as { trueAnswer: number }).trueAnswer).toBe(4);
   });
 

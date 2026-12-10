@@ -39,6 +39,7 @@ export function CategoryFilters({
               key={c}
               type="button"
               className={`chip ${selected.includes(c) ? "on" : ""}`}
+              aria-pressed={selected.includes(c)}
               onClick={() => toggle(c)}
             >
               {CATEGORY_LABELS[c]}
@@ -58,6 +59,7 @@ export function CategoryFilters({
               key={c}
               type="button"
               className={`chip ${selected.includes(c) ? "on" : ""}`}
+              aria-pressed={selected.includes(c)}
               onClick={() => toggle(c)}
             >
               {CATEGORY_LABELS[c]}

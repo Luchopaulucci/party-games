@@ -22,33 +22,35 @@ function PhraseVote({
 }) {
   const [pick, setPick] = useState<string | null>(myVote);
   return (
-    <div className="stack">
-      <p className="prompt">{prompt}</p>
-      <p className="lead">
+    <div className="stack phrase-play">
+      <p className="phrase-prompt">{prompt}</p>
+      <p className="phrase-note">
         {local ? "Votá la más graciosa. No mires lo que eligió el de antes." : "Votá la más graciosa. El último voto revela."}
       </p>
-      {answers.map((a) => {
-        const mine = a.id === myAnswerId;
-        const selected = pick === a.id && !mine;
-        return (
-          <button
-            key={a.id}
-            className={`btn ${selected ? "btn-primary" : "btn-ghost"}`}
-            type="button"
-            data-testid="phrase-answer"
-            data-own={mine ? "1" : "0"}
-            disabled={mine || (!local && myVote != null)}
-            onClick={() => {
-              if (mine) return;
-              if (local) setPick(a.id);
-              else onAction("vote", { answerId: a.id });
-            }}
-          >
-            {a.text}
-            {mine ? " · tu frase" : ""}
-          </button>
-        );
-      })}
+      <div className="stack phrase-options">
+        {answers.map((a) => {
+          const mine = a.id === myAnswerId;
+          const selected = pick === a.id && !mine;
+          return (
+            <button
+              key={a.id}
+              className={`btn phrase-option${mine ? " is-own" : ""}${selected ? " is-mine" : ""}`}
+              type="button"
+              data-testid="phrase-answer"
+              data-own={mine ? "1" : "0"}
+              disabled={mine || (!local && myVote != null)}
+              onClick={() => {
+                if (mine) return;
+                if (local) setPick(a.id);
+                else onAction("vote", { answerId: a.id });
+              }}
+            >
+              {a.text}
+              {mine ? " · tu frase" : ""}
+            </button>
+          );
+        })}
+      </div>
       {local ? (
         <button
           className="btn btn-primary"
@@ -102,20 +104,18 @@ export function PhraseView({
 
   if (publicView.phase === "present") {
     return (
-      <div className="stack">
-        <p className="prompt">{publicView.prompt}</p>
+      <div className="stack phrase-play">
+        <p className="phrase-prompt">{publicView.prompt}</p>
         {!local && reader ? (
           <RandomReader name={reader.name} color={reader.color} prompt="Lee las respuestas en voz alta" />
         ) : (
-          <p className="lead">Salen de a una. Cuando terminen, eligen la mejor entre todos.</p>
+          <p className="phrase-note">Salen de a una. Cuando terminen, eligen la mejor entre todos.</p>
         )}
-        <div className="card stack">
+        <div className="phrase-show">
           <p className="kicker">
             Respuesta {(publicView.showIndex ?? 0) + 1}/{publicView.showTotal ?? 0}
           </p>
-          <p className="prompt" style={{ fontSize: "1.8rem" }}>
-            {publicView.currentAnswer?.text}
-          </p>
+          <p className="phrase-show-text">{publicView.currentAnswer?.text}</p>
         </div>
         <button className="btn btn-primary" type="button" onClick={() => onAction("next")}>
           {(publicView.showIndex ?? 0) + 1 >= (publicView.showTotal ?? 0) ? "A votar la mejor" : "Siguiente"}
@@ -138,10 +138,10 @@ export function PhraseView({
   }
 
   return (
-    <div className="stack">
-      <p className="prompt">{publicView.prompt}</p>
+    <div className="stack phrase-play">
+      <p className="phrase-prompt">{publicView.prompt}</p>
       {privateView.myAnswer ? (
-        <div className="notice">Mandaste “{privateView.myAnswer}”. Pasá el celu o esperá al resto.</div>
+        <div className="notice phrase-sent">Mandaste “{privateView.myAnswer}”. Pasá el celu o esperá al resto.</div>
       ) : (
         <form
           className="stack"
@@ -151,7 +151,7 @@ export function PhraseView({
             setText("");
           }}
         >
-          <label>
+          <label className="phrase-field">
             Completá
             <input value={text} onChange={(e) => setText(e.target.value)} placeholder="El cierre más sucio que se te ocurra" />
           </label>
@@ -160,7 +160,7 @@ export function PhraseView({
           </button>
         </form>
       )}
-      <p className="lead">
+      <p className="phrase-count">
         Escribieron: {publicView.submittedIds.length}/{players.length}
       </p>
     </div>

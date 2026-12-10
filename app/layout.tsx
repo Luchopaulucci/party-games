@@ -24,18 +24,18 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "La Previa",
-  description: "Un celu. Toda la mesa. Juegos de previa en criollo.",
-  applicationName: "La Previa",
+  title: "PartyPack",
+  description: "Un celu. Toda la mesa. Juegos para la juntada.",
+  applicationName: "PartyPack",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "La Previa" },
+  appleWebApp: { capable: true, title: "PartyPack" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#dceeff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

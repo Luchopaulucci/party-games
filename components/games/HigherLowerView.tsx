@@ -16,14 +16,15 @@ const RESULT_COPY = {
 export function HigherLowerView({
   publicView,
   privateView,
-  isHost,
   players,
+  local,
   onAction,
 }: {
   publicView: HigherLowerPublicView;
   privateView: HigherLowerPrivateView;
   isHost: boolean;
   players: { id: string; name: string }[];
+  local?: boolean;
   onAction: (type: string, payload?: unknown) => void;
 }) {
   const lo = publicView.min + 1;
@@ -51,36 +52,45 @@ export function HigherLowerView({
     );
   }
 
+  if (privateView.isYourTurn) {
+    return (
+      <GuessSlider
+        stage
+        playerName={nameOf(publicView.currentPlayerId)}
+        question={publicView.prompt}
+        min={lo}
+        max={hi}
+        value={value}
+        onChange={setValue}
+      >
+        {publicView.guesses.length > 0 ? (
+          <div className="hl-log">
+            {publicView.guesses.map((g, i) => (
+              <p key={`${g.playerId}-${i}`}>
+                <b>{nameOf(g.playerId)}</b> {g.value} · {RESULT_COPY[g.result]}
+              </p>
+            ))}
+          </div>
+        ) : null}
+        <p className="guess-stage-meta">
+          Entre {publicView.min} y {publicView.max}, sin los bordes.
+        </p>
+        <button className="btn btn-primary" type="button" onClick={() => onAction("guess", { value })}>
+          {local ? "Pasar el celu" : "Mandale"}
+        </button>
+      </GuessSlider>
+    );
+  }
+
   return (
     <div className="stack guess-screen">
-      <p className="lead">
-        Está entre {publicView.min} y {publicView.max}, sin contar los bordes. Turno de{" "}
-        {nameOf(publicView.currentPlayerId)}.
-      </p>
-      {publicView.guesses.map((g, i) => (
-        <div className="player" key={`${g.playerId}-${i}`}>
-          <div className="meta">
-            <strong>{nameOf(g.playerId)}</strong>
-            <small>{g.value}</small>
-          </div>
-          <small>{RESULT_COPY[g.result]}</small>
-        </div>
-      ))}
-      {privateView.isYourTurn ? (
-        <>
-          <GuessSlider question={publicView.prompt} min={lo} max={hi} value={value} onChange={setValue} />
-          <button className="btn btn-primary" type="button" onClick={() => onAction("guess", { value })}>
-            Tirar
-          </button>
-        </>
+      {local ? (
+        <button className="btn btn-primary" type="button" onClick={() => onAction("pass-phone")}>
+          Pasar el celu
+        </button>
       ) : (
         <div className="notice">No es tu turno. Disfrutá el chamuyo ajeno.</div>
       )}
-      {isHost ? (
-        <button className="btn btn-ghost" type="button" onClick={() => onAction("reveal")}>
-          Revelar y cortar
-        </button>
-      ) : null}
     </div>
   );
 }

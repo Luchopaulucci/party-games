@@ -4,7 +4,7 @@ import { optionNumber } from "../helpers";
 import { SPY_LOCATIONS } from "./locations";
 import { tallyVotes } from "../impostor/logic";
 
-export type SpyPhase = "discuss" | "vote" | "reveal";
+export type SpyPhase = "role" | "discuss" | "vote" | "reveal";
 
 export interface SpyState {
   phase: SpyPhase;
@@ -12,6 +12,7 @@ export interface SpyState {
   location: string;
   spyIds: string[];
   jobs: Record<string, string>;
+  readyIds: string[];
   votes: Record<string, string>;
   locationGuess: { by: string; text: string; correct: boolean } | null;
   scores: ScoreMap;
@@ -20,6 +21,7 @@ export interface SpyState {
 export interface SpyPublicView {
   phase: SpyPhase;
   votedIds: string[];
+  readyIds: string[];
   spyCount: number;
   location?: string;
   spyIds?: string[];
@@ -32,6 +34,7 @@ export interface SpyPrivateView {
   role: "civil" | "espia";
   location: string | null;
   job: string | null;
+  ready: boolean;
 }
 
 function pickLocation(ctx: GameContext) {
@@ -106,19 +109,28 @@ export const spyEngine: GameEngine<SpyState> = {
     const location = pickLocation(ctx);
     const spyIds = pickSpies(ctx);
     return {
-      phase: "discuss",
+      phase: "role",
       locationId: location.id,
       location: location.name,
       spyIds,
       jobs: assignJobs(ctx, location.roles, spyIds),
+      readyIds: [],
       votes: {},
       locationGuess: null,
       scores: {},
     };
   },
 
-  reduce(state, action, playerId) {
+  reduce(state, action, playerId, ctx) {
     if (state.phase === "reveal") return state;
+
+    if ((action.type === "ready" || action.type === "pass") && state.phase === "role") {
+      const already = state.readyIds ?? [];
+      if (already.includes(playerId)) return state;
+      const readyIds = [...already, playerId];
+      const everyone = ctx.playerIds.every((id) => readyIds.includes(id));
+      return { ...state, readyIds, phase: everyone ? "discuss" : "role" };
+    }
 
     if (action.type === "guess-location" && state.phase === "discuss") {
       if (!state.spyIds.includes(playerId) || state.locationGuess) return state;
@@ -162,6 +174,7 @@ export const spyEngine: GameEngine<SpyState> = {
     const view: SpyPublicView = {
       phase: state.phase,
       votedIds: Object.keys(state.votes),
+      readyIds: state.readyIds ?? [],
       spyCount: state.spyIds.length,
     };
     if (state.phase === "reveal") {
@@ -177,13 +190,15 @@ export const spyEngine: GameEngine<SpyState> = {
 
   privateView(state, playerId): SpyPrivateView {
     const isSpy = state.spyIds.includes(playerId);
+    const ready = (state.readyIds ?? []).includes(playerId);
     if (isSpy && state.phase !== "reveal") {
-      return { role: "espia", location: null, job: null };
+      return { role: "espia", location: null, job: null, ready };
     }
     return {
       role: isSpy ? "espia" : "civil",
       location: state.location,
       job: isSpy ? null : (state.jobs[playerId] ?? null),
+      ready,
     };
   },
 

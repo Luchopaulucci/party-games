@@ -8,7 +8,7 @@ export function GameCatalog() {
       {groupedCatalog().map((group) => (
         <section key={group.id} className="category-section" data-testid={`group-${group.id}`}>
           <div className="category-section-head">
-            <p className="kicker">{group.name}</p>
+            <h3 className="category-section-title">{group.name}</h3>
           </div>
           <div className="grid-2 game-grid">
             {group.games.map((game) => {

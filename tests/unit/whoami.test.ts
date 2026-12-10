@@ -37,7 +37,11 @@ describe("whoami", () => {
 
   it("filtra packs reales y un ask podrido no crashea", () => {
     expect(filterWhoAmI(["futbolistas"]).every((c) => c.pack === "futbolistas")).toBe(true);
-    expect(WHOAMI_CHARACTERS.every((c) => ["futbolistas", "famosos", "politicos"].includes(c.pack))).toBe(true);
+    expect(
+      WHOAMI_CHARACTERS.every((c) =>
+        ["futbolistas", "famosos", "bandas", "actores", "dibujos", "superheroes"].includes(c.pack),
+      ),
+    ).toBe(true);
     const filtered = whoamiEngine.createState({
       playerIds: ["t", "p2", "p3"],
       rng: mulberry32(8),

@@ -27,11 +27,10 @@ export function HandoffScreen({
         </p>
       </div>
       <button
-        className="btn btn-primary"
+        className="btn btn-primary handoff-go"
         type="button"
         data-testid="handoff-continue"
         onClick={onReady}
-        style={{ maxWidth: 360 }}
       >
         Soy {name}
       </button>

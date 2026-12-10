@@ -4,13 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { CategoryFilters } from "@/components/CategoryFilters";
 import { FxToggle } from "@/components/FxToggle";
-import { HowToPlay } from "@/components/HowToPlay";
 import { PlayerList } from "@/components/PlayerList";
-import { PodiumScreen } from "@/components/PodiumScreen";
+import { RoundTable } from "@/components/RoundTable";
 import { QrCard } from "@/components/QrCard";
 import { ReactionsBar } from "@/components/ReactionsBar";
 import { RoomOptions, gameUsesCategories } from "@/components/RoomOptions";
 import { ActiveGame } from "@/components/games/ActiveGame";
+import { ClosestReveal, isClosestReveal } from "@/components/games/ClosestView";
+import { GameResult } from "@/components/games/GameResult";
 import { playFx } from "@/lib/fx";
 import { CATEGORIES, type Category } from "@/shared/games/closest/premise-types";
 import { supportsMode } from "@/shared/games/browse";
@@ -203,15 +204,21 @@ export function RoomClient({
     );
   }
 
-  const meta = state.gameId ? getGameMeta(state.gameId) : selectedMeta;
   const connectedCount = state.players.filter((p) => p.connected).length;
   const canStartSelected =
     Boolean(selectedGame && selectedMeta) &&
     connectedCount >= (selectedMeta?.minPlayers ?? 2) &&
     (!gameUsesCategories(selectedGame) || categories.length > 0);
+  const closestPlay = state.gameId === "closest" && state.status === "playing";
+  const reflexPlay = state.gameId === "reflejos" && state.status === "playing";
+  const higherPlay = state.gameId === "mas-o-menos" && state.status === "playing";
+  const emojiPlay = state.gameId === "emoji" && state.status === "playing";
+  const bleedPlay = closestPlay || reflexPlay || higherPlay || emojiPlay;
+  const finished = state.status === "finished";
+  const closestResult = finished && state.gameId === "closest" && isClosestReveal(state.public);
 
   return (
-    <div className="stack">
+    <div className={bleedPlay ? `stack play-fill play-fill-bleed${emojiPlay ? " emoji-screen" : ""}` : finished ? "stack closest-result" : state.status === "lobby" ? "stack lobby-screen" : "stack"}>
       {error ? (
         <div className="card error stack">
           <b>Se pudrió</b>
@@ -256,9 +263,6 @@ export function RoomClient({
             selectedGame && selectedMeta ? (
               <>
                 <div className="card stack">
-                  <p className="pill">
-                    {selectedMeta.emoji} {selectedMeta.name}
-                  </p>
                   <p className="lead" style={{ margin: 0 }}>
                     Configurá este juego y dale play cuando esté la mesa.
                   </p>
@@ -293,42 +297,34 @@ export function RoomClient({
         </>
       ) : (
         <>
-          <div className="card stack">
-            <p className="pill">
-              {meta?.emoji} {meta?.name}
-            </p>
-            {meta?.howTo ? <HowToPlay text={meta.howTo} /> : null}
-            {state.status === "finished" ? (
-              <>
-                <PodiumScreen
-                  players={state.players}
-                  youId={state.you.id}
-                  nightLabel={
-                    state.night ? `Noche · juego ${state.night.index + 1}/${state.night.queue.length}` : null
-                  }
-                />
-                <div className="card stack">
-                  <h3>Tabla</h3>
-                  <PlayerList players={state.players} youId={state.you.id} showScores />
-                </div>
-              </>
-            ) : null}
-            {state.status !== "finished" ? (
-              <ActiveGame
-                gameId={state.gameId!}
-                publicView={state.public}
-                privateView={state.private}
-                isHost={state.canHost}
-                youId={state.you.id}
-                players={state.players}
-                timerSec={state.options?.timerSec ?? options.timerSec}
-                onAction={(type, payload) => send("action", { type, payload })}
-              />
-            ) : null}
+          {closestResult && isClosestReveal(state.public) ? (
+            <div className="play-bleed">
+              <div className="play-stage-root">
+                <ClosestReveal publicView={state.public} players={state.players} />
+              </div>
+            </div>
+          ) : null}
+          {finished && !closestResult && state.gameId ? (
+            <GameResult gameId={state.gameId} publicView={state.public} players={state.players} />
+          ) : null}
+          {finished && (state.options?.rounds ?? 1) > 1 && (state.roundLog?.length ?? 0) > 0 ? (
+            <RoundTable players={state.players} rounds={state.roundLog ?? []} />
+          ) : null}
+          {finished ? null : (
+          <div className={bleedPlay ? "play-bleed" : state.gameId === "votacion" ? "card stack vote-card" : state.gameId === "trivia" ? "card stack trivia-card" : state.gameId === "whoami" ? "card stack whoami-card" : state.gameId === "impostor" ? "card stack impostor-card" : state.gameId === "espia" ? "card stack spy-card" : state.gameId === "mentira" ? "card stack lie-card" : state.gameId === "completa-frase" ? "card stack phrase-card" : state.gameId === "tutti" ? "card stack stop-card" : state.gameId === "cadena" ? "card stack chain-card" : "card stack"}>
+            <ActiveGame
+              gameId={state.gameId!}
+              publicView={state.public}
+              privateView={state.private}
+              isHost={state.canHost}
+              youId={state.you.id}
+              players={state.players}
+              timerSec={state.options?.timerSec ?? options.timerSec}
+              onAction={(type, payload) => send("action", { type, payload })}
+            />
           </div>
-          {state.status !== "finished" ? (
-            <ReactionsBar reactions={state.reactions ?? []} onReact={(emoji) => send("react", { emoji })} />
-          ) : (
+          )}
+          {bleedPlay || finished ? null : (
             <ReactionsBar reactions={state.reactions ?? []} onReact={(emoji) => send("react", { emoji })} />
           )}
           {state.canHost && state.status === "finished" ? (
@@ -336,7 +332,9 @@ export function RoomClient({
               <button className="btn btn-primary" type="button" onClick={() => send("nextRound")}>
                 {state.night && state.night.index + 1 < state.night.queue.length
                   ? "Siguiente juego de la noche"
-                  : "Otra ronda"}
+                  : (state.options?.rounds ?? 1) > 1 && (state.roundLog?.length ?? 0) < (state.options?.rounds ?? 1)
+                    ? "Siguiente ronda"
+                    : "Otra ronda"}
               </button>
               <button
                 className="btn btn-ghost"

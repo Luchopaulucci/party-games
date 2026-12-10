@@ -14,7 +14,7 @@ export function CountUp({
   to: number;
   unit?: string;
 }) {
-  const [shown, setShown] = useState(from);
+  const [shown, setShown] = useState(to);
   const root = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -23,7 +23,10 @@ export function CountUp({
         setShown(to);
         return;
       }
-      const proxy = { n: from };
+      const far = Math.abs(to - from) > 40;
+      const start = far ? to - Math.sign(to - from || 1) * Math.min(12, Math.abs(to) * 0.02) : from;
+      setShown(start);
+      const proxy = { n: start };
       gsap.to(proxy, {
         n: to,
         duration: 0.32,

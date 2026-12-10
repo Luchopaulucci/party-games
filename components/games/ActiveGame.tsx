@@ -55,12 +55,21 @@ export function ActiveGame({
   local?: boolean;
 }) {
   const common = { isHost, players, onAction };
-  const skipTimer = gameId === "impostor" || gameId === "emoji";
+  const skipTimer =
+    gameId === "impostor" || gameId === "emoji" || gameId === "closest" || gameId === "reflejos" || gameId === "yo-nunca";
+  const stage =
+    gameId === "closest" || gameId === "reflejos" || gameId === "yo-nunca" || gameId === "mas-o-menos" || gameId === "emoji";
   return (
-    <div className="stack" data-enter>
+    <div className={stage ? "play-stage-root" : "stack"} data-enter>
       {skipTimer ? null : <RoundTimer seconds={timerSec} active onTimeout={() => onAction("timeout")} />}
       {gameId === "closest" ? (
-        <ClosestView publicView={publicView as ClosestPublicView} privateView={privateView as ClosestPrivateView} {...common} />
+        <ClosestView
+          publicView={publicView as ClosestPublicView}
+          privateView={privateView as ClosestPrivateView}
+          youId={youId}
+          local={local}
+          {...common}
+        />
       ) : gameId === "whoami" ? (
         <WhoAmIView publicView={publicView as WhoAmIPublicView} privateView={privateView as WhoAmIPrivateView} {...common} />
       ) : gameId === "impostor" ? (
@@ -72,7 +81,12 @@ export function ActiveGame({
           {...common}
         />
       ) : gameId === "mas-o-menos" ? (
-        <HigherLowerView publicView={publicView as HigherLowerPublicView} privateView={privateView as HigherLowerPrivateView} {...common} />
+        <HigherLowerView
+          publicView={publicView as HigherLowerPublicView}
+          privateView={privateView as HigherLowerPrivateView}
+          local={local}
+          {...common}
+        />
       ) : gameId === "espia" ? (
         <SpyView
           publicView={publicView as SpyPublicView}
@@ -104,7 +118,12 @@ export function ActiveGame({
           {...common}
         />
       ) : gameId === "reflejos" ? (
-        <ReflexView publicView={publicView as ReflexPublicView} privateView={privateView as ReflexPrivateView} {...common} />
+        <ReflexView
+          publicView={publicView as ReflexPublicView}
+          privateView={privateView as ReflexPrivateView}
+          local={local}
+          {...common}
+        />
       ) : gameId === "yo-nunca" ? (
         <NeverView publicView={publicView as NeverPublicView} privateView={privateView as NeverPrivateView} youId={youId} {...common} />
       ) : gameId === "tutti" ? (

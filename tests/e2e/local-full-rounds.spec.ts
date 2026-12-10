@@ -68,7 +68,7 @@ async function playFullRound(page: Page, gameId: GameId, players: number) {
     case "closest":
       for (let i = 0; i < players; i++) {
         await dismissHandoff(page);
-        await page.getByRole("button", { name: "Mandale" }).click();
+        await page.getByRole("button", { name: "Confirmar" }).click();
       }
       break;
     case "whoami":
@@ -84,11 +84,19 @@ async function playFullRound(page: Page, gameId: GameId, players: number) {
       await page.getByRole("button", { name: /^(Lucho|Meli|Coco|Wanda)$/ }).first().click();
       break;
     case "mas-o-menos":
-      await dismissHandoff(page);
-      await page.getByRole("button", { name: "Revelar y cortar" }).click();
+      for (let i = 0; i < 16; i++) {
+        if (await page.getByRole("button", { name: "Otra ronda" }).isVisible().catch(() => false)) break;
+        await dismissHandoff(page);
+        const pass = page.getByRole("button", { name: "Pasar el celu" });
+        if (!(await pass.isVisible().catch(() => false))) break;
+        await pass.click();
+      }
       break;
     case "espia":
-      await dismissHandoff(page);
+      for (let i = 0; i < players; i++) {
+        await dismissHandoff(page);
+        await page.getByRole("button", { name: "Listo, pasá el celu" }).click();
+      }
       await page.getByRole("button", { name: "Basta, a votar" }).click();
       for (let i = 0; i < players; i++) {
         await dismissHandoff(page);
@@ -119,13 +127,17 @@ async function playFullRound(page: Page, gameId: GameId, players: number) {
         await dismissHandoff(page);
         await page.getByTestId("reflex-button").click();
         await page.getByTestId("reflex-button").click();
+        await page.getByTestId("reflex-pass").click();
       }
       break;
     case "yo-nunca":
-      for (let i = 0; i < 12; i++) {
-        await page.getByRole("button", { name: "Siguiente carta" }).click();
-      }
-      break;
+      await expect(page.getByRole("button", { name: "Pasar celu" })).toHaveCount(0);
+      await page.getByRole("button", { name: "Siguiente carta" }).click();
+      await expect(page.getByRole("heading", { name: "Lobby" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "fuiste" })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Agregar" })).toHaveCount(0);
+      await expect(page.getByText("Rondas")).toBeVisible();
+      return;
     case "trivia":
       for (let i = 0; i < players; i++) {
         await dismissHandoff(page);
@@ -142,7 +154,8 @@ async function playFullRound(page: Page, gameId: GameId, players: number) {
     case "emoji":
       for (let i = 0; i < players; i++) {
         await dismissHandoff(page);
-        await page.getByRole("button", { name: "Listo, pasá el celu" }).click();
+        await page.getByTestId("emoji-guess").fill(`peli${i}`);
+        await page.getByRole("button", { name: "Mandar" }).click();
       }
       break;
     default:
@@ -174,6 +187,7 @@ test.describe("ronda local completa de cada juego", () => {
       await seedRoster(page, ROSTER_4);
       await startLocal(page, id);
       await playFullRound(page, id, 4);
+      if (id === "yo-nunca") return;
       await expect(page.getByRole("button", { name: "Otra ronda" }), id).toBeVisible();
     });
   }

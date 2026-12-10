@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { RandomReader } from "@/components/play/RandomReader";
 import { RoundReveal } from "@/components/play/RoundReveal";
 import type { VotePrivateView, VotePublicView } from "@/shared/games/vote/logic";
@@ -38,25 +39,29 @@ export function VoteView({
   }
 
   return (
-    <div className="stack">
+    <div className="stack vote-play">
       {!local && reader ? (
         <RandomReader name={reader.name} color={reader.color} prompt="Lee la pregunta. El resto vota." />
       ) : (
-        <p className="lead">Pasá el celu. Cada uno vota en secreto y se lo da al siguiente.</p>
+        <p className="lead vote-pass">Pasá el celu. Cada uno vota en secreto y se lo da al siguiente.</p>
       )}
-      <p className="prompt">{publicView.prompt}</p>
-      <div className="stack">
+      <p className="prompt vote-prompt">{publicView.prompt}</p>
+      <div className="stack vote-names">
         {players.map((p) => (
           <button
             key={p.id}
-            className="btn btn-ghost"
+            className={`btn vote-name${privateView.myVote === p.id ? " is-mine" : ""}`}
             type="button"
+            style={{ "--vote-ink": p.color ?? "var(--color-carbon)" } as CSSProperties}
             disabled={privateView.myVote != null}
             onClick={() => onAction("vote", { targetId: p.id })}
           >
-            {p.name}
-            {p.id === youId ? " (sí, podés votarte)" : ""}
-            {privateView.myVote === p.id ? " · tu voto" : ""}
+            <span className="vote-swatch" aria-hidden />
+            <span>
+              {p.name}
+              {p.id === youId ? " (sí, podés votarte)" : ""}
+              {privateView.myVote === p.id ? " · tu voto" : ""}
+            </span>
           </button>
         ))}
       </div>

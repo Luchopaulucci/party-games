@@ -26,10 +26,10 @@ export default function LocalGamePage() {
       backHref={`/juego/${gameId}`}
       kicker="Pasando el celu"
       gameId={gameId}
-      exitBody="Volvés al lobby de este juego. La partida anterior se borra."
+      exitBody="Volvés al menú. La partida de esta mesa se borra."
       onExit={() => {
         window.dispatchEvent(new Event("previa:local-exit"));
-        router.replace(`/juego/${gameId}/local`);
+        router.replace("/");
       }}
     >
       <LocalMatchApp gameId={gameId} />

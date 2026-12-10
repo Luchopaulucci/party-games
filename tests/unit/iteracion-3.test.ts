@@ -78,24 +78,38 @@ describe("emoji", () => {
     const c = ctx({ prompt: "🦁👑", answer: "el rey leon", hint: "disney" });
     let s = emojiEngine.createState(c);
     expect(JSON.stringify(emojiEngine.publicView(s))).not.toContain("el rey leon");
-    s = emojiEngine.reduce(s, { type: "pass" }, "a", c);
+    s = emojiEngine.reduce(s, { type: "guess", payload: { text: "Lo que sea" } }, "a", c);
     s = emojiEngine.reduce(s, { type: "guess", payload: { text: "El Rey León" } }, "c", c);
     expect(emojiEngine.isFinished(s)).toBe(false);
+    expect(JSON.stringify(emojiEngine.publicView(s))).not.toContain("Rey");
     expect(view<{ answer?: string }>(emojiEngine.publicView(s)).answer).toBeUndefined();
-    s = emojiEngine.reduce(s, { type: "pass" }, "b", c);
-    s = emojiEngine.reduce(s, { type: "pass" }, "c", c);
-    s = emojiEngine.reduce(s, { type: "pass" }, "d", c);
+    s = emojiEngine.reduce(s, { type: "guess", payload: { text: "shrek" } }, "b", c);
+    s = emojiEngine.reduce(s, { type: "guess", payload: { text: "rey leon" } }, "d", c);
     expect(emojiEngine.isFinished(s)).toBe(true);
-    expect(view<{ answer?: string }>(emojiEngine.publicView(s)).answer).toBe("el rey leon");
+    const pub = view<{ answer?: string; rows?: { playerId: string; correct: boolean }[] }>(emojiEngine.publicView(s));
+    expect(pub.answer).toBe("el rey leon");
+    expect(pub.rows?.filter((r) => r.correct).map((r) => r.playerId).sort()).toEqual(["c", "d"]);
+    expect(emojiEngine.scores(s)).toEqual({ c: 1, d: 1 });
   });
 
-  it("un pass podrido no crashea ni filtra la respuesta", () => {
+  it("una respuesta podrida no crashea ni filtra la respuesta", () => {
     const c = ctx({ prompt: "🦁👑", answer: "el rey leon" });
     let s = emojiEngine.createState(c);
-    s = emojiEngine.reduce(s, { type: "pass", payload: { text: null } }, "a", c);
+    s = emojiEngine.reduce(s, { type: "guess", payload: { text: null } }, "a", c);
     s = emojiEngine.reduce(s, { type: "guess", payload: 1 }, "b", c);
     expect(JSON.stringify(emojiEngine.publicView(s))).not.toContain("el rey leon");
     expect(emojiEngine.privateView(s, "b")).toEqual({ seen: false });
+  });
+
+  it("respeta la dificultad elegida y no mezcla niveles", () => {
+    const c = ctx();
+    c.options = { difficulty: "dificil" };
+    c.rng = () => 0;
+    const s = emojiEngine.createState(c);
+    const pub = view<{ difficulty: string; kind: string; answer?: string }>(emojiEngine.publicView(s));
+    expect(pub.difficulty).toBe("dificil");
+    expect(pub.kind === "peli" || pub.kind === "serie").toBe(true);
+    expect(pub.answer).toBeUndefined();
   });
 });
 

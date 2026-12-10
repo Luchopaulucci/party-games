@@ -90,7 +90,7 @@ describe("reflejos", () => {
       s = reflexEngine.reduce(s, { type: "stop", payload: { elapsed: 3 } }, id, c);
     }
     expect(reflexEngine.isFinished(s)).toBe(true);
-    expect(reflexEngine.scores(s).b).toBe(3);
+    expect(reflexEngine.scores(s)).toEqual({ b: 3, a: 2, c: 2, d: 2 });
   });
 });
 
@@ -104,6 +104,17 @@ describe("yo nunca", () => {
     expect(pub).not.toContain('"choices"');
     expect(neverEngine.privateView(s, "b")).toEqual({ myChoice: null });
     expect(view<{ index: number }>(neverEngine.publicView(s)).index).toBe(1);
+  });
+
+  it("corta el mazo a las rondas elegidas", () => {
+    const c = { ...ctx(), options: { rounds: 3 } };
+    let s = neverEngine.createState(c);
+    expect(view<{ total: number }>(neverEngine.publicView(s)).total).toBe(3);
+    s = neverEngine.reduce(s, { type: "next" }, "a", c);
+    s = neverEngine.reduce(s, { type: "next" }, "a", c);
+    expect(neverEngine.isFinished(s)).toBe(false);
+    s = neverEngine.reduce(s, { type: "next" }, "a", c);
+    expect(neverEngine.isFinished(s)).toBe(true);
   });
 });
 

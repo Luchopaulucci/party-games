@@ -1,3 +1,4 @@
+import { podiumScores } from "../../scoring";
 import type { GameEngine, ScoreMap } from "../../types";
 
 export type ReflexPhase = "live" | "done";
@@ -103,10 +104,11 @@ export const reflexEngine: GameEngine<ReflexState> = {
 
   scores(state): ScoreMap {
     if (state.phase !== "done") return {};
-    const ranked = Object.entries(state.stops)
-      .map(([id, elapsed]) => ({ id, distance: Math.abs(elapsed - state.target) }))
-      .sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id));
-    if (!ranked[0]) return {};
-    return { [ranked[0].id]: 3 };
+    return podiumScores(
+      Object.entries(state.stops).map(([id, elapsed]) => ({
+        id,
+        key: Math.abs(elapsed - state.target),
+      })),
+    );
   },
 };

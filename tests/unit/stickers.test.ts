@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { groupedCatalog } from "@/shared/games/browse";
 import { contrastRatio } from "@/shared/ui/colors";
 import { GAME_STICKER, STICKER_FILLS, gameSticker, stickerInk, titleClass } from "@/shared/ui/stickers";
 
@@ -36,5 +37,16 @@ describe("stickers e tinta Slush", () => {
   it("marca títulos largos para line-height 0.95", () => {
     expect(titleClass("¿Quién está más cerca?")).toBe("title-long");
     expect(titleClass("El impostor")).toBeUndefined();
+  });
+
+  it("Yo nunca no usa amarillo, que choca con la mano", () => {
+    expect(GAME_STICKER["yo-nunca"]).not.toBe("sun");
+  });
+
+  it("en Adivinanzas y números cada card tiene un color distinto", () => {
+    const group = groupedCatalog().find((g) => g.id === "numeros");
+    expect(group).toBeDefined();
+    const colors = group!.games.map((game) => GAME_STICKER[game.id]);
+    expect(new Set(colors).size).toBe(colors.length);
   });
 });

@@ -25,15 +25,18 @@ export const neverEngine: GameEngine<NeverState> = {
   id: "yo-nunca",
 
   createState(ctx) {
+    const rounds = ctx.options?.rounds;
+    const cut = (deck: { id: string; prompt: string }[]) =>
+      rounds && rounds > 0 ? deck.slice(0, Math.min(rounds, deck.length)) : deck;
     if (ctx.seed?.prompt) {
       const first = { id: ctx.seed.questionId ?? "seeded", prompt: ctx.seed.prompt };
       const rest = shuffle(
         NEVER_PROMPTS.filter((p) => p.id !== first.id),
         ctx.rng,
       );
-      return { phase: "card", deck: [first, ...rest], index: 0 };
+      return { phase: "card", deck: cut([first, ...rest]), index: 0 };
     }
-    return { phase: "card", deck: shuffle(NEVER_PROMPTS, ctx.rng), index: 0 };
+    return { phase: "card", deck: cut(shuffle(NEVER_PROMPTS, ctx.rng)), index: 0 };
   },
 
   reduce(state, action) {

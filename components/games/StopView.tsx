@@ -32,18 +32,18 @@ export function StopView({
   if (publicView.phase === "review" && publicView.review) {
     const item = publicView.review;
     return (
-      <div className="stack">
-        <p className="kicker">
+      <div className="stack stop-play">
+        <p className="stop-kicker">
           Ortografía {item.index + 1}/{item.total}
         </p>
-        <p className="lead">
+        <p className="stop-who">
           {nameOf(item.playerId)} · {item.category}
         </p>
-        <p className="prompt">{item.text}</p>
-        <p className="lead">¿La aceptan? Voten. Después se dan los puntos.</p>
+        <p className="stop-word">{item.text}</p>
+        <p className="stop-note">¿La aceptan? Voten. Después se dan los puntos.</p>
         <div className="grid-2">
           <button
-            className="btn btn-primary"
+            className="btn stop-ok"
             type="button"
             disabled={privateView.myReviewVote != null}
             onClick={() => onAction("review", { value: "ok" })}
@@ -51,7 +51,7 @@ export function StopView({
             Aceptar
           </button>
           <button
-            className="btn btn-ghost"
+            className="btn stop-no"
             type="button"
             disabled={privateView.myReviewVote != null}
             onClick={() => onAction("review", { value: "no" })}
@@ -68,12 +68,12 @@ export function StopView({
   }
 
   return (
-    <div className="stack">
-      <p className="kicker">Tutti frutti</p>
-      <div className="big">{publicView.letter}</div>
-      <p className="lead">Termina cuando se acaba el tiempo o cuando alguien completa todo.</p>
-      {publicView.categories.map((c) => (
-        <label key={c}>
+    <div className="stack stop-play">
+      <p className="stop-kicker">Tutti frutti</p>
+      <div className="stop-letter big">{publicView.letter}</div>
+      <p className="stop-note">Termina cuando se acaba el tiempo o cuando alguien completa todo.</p>
+      {publicView.categories.map((c, i) => (
+        <label key={c} className={`stop-field stop-field-${i % 4}`}>
           {c}
           <input
             value={answers[c] ?? ""}

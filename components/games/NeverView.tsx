@@ -1,6 +1,5 @@
 "use client";
 
-import { RoundReveal } from "@/components/play/RoundReveal";
 import type { NeverPrivateView, NeverPublicView } from "@/shared/games/never/logic";
 
 export function NeverView({
@@ -14,26 +13,18 @@ export function NeverView({
   players: { id: string; name: string }[];
   onAction: (type: string, payload?: unknown) => void;
 }) {
-  if (publicView.phase === "done") {
-    return (
-      <RoundReveal
-        title="Se acabó el mazo"
-        headline="Yo nunca"
-        lines={["Mismo mazo, un solo celu. Si alguien mintió, que invite."]}
-      />
-    );
-  }
+  if (publicView.phase === "done") return null;
 
   return (
-    <div className="stack">
-      <p className="kicker">
+    <div className="never-play">
+      <p className="never-count">
         Carta {publicView.index + 1}/{publicView.total}
       </p>
-      <div className="card stack" data-testid="never-card">
+      <div className="never-card" data-testid="never-card">
         <p className="prompt">{publicView.prompt}</p>
-        <p className="lead">Un solo teléfono. El que sí, levanta. Después, siguiente carta.</p>
+        <p className="lead">Un solo teléfono. El que sí, levanta.</p>
       </div>
-      <button className="btn btn-primary" type="button" onClick={() => onAction("next")}>
+      <button className="btn btn-primary never-next" type="button" onClick={() => onAction("next")}>
         Siguiente carta
       </button>
     </div>

@@ -15,12 +15,12 @@ export default function HomePage() {
         <HomeStickers />
         <p className="kicker">{copy.kicker}</p>
         <h1 className="home-wordmark">
-          <span>LA</span>
-          <span>PREVIA</span>
+          <span>Party</span>
+          <span className="home-wordmark-pack">Pack</span>
         </h1>
         <p className="lead">
-          Juegos de previa para la juntada. Elegí uno, después decís si lo juegan pasándose el {copy.deviceWord} o
-          cada uno desde el suyo.
+          Juegos para la juntada. Elegí uno, después decís si lo juegan pasándose el {copy.deviceWord} o cada uno
+          desde el suyo.
         </p>
         <Link className="tile tile-hero" href="/online" data-testid="home-code-tile">
           <b>Tengo un código</b>

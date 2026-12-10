@@ -30,11 +30,8 @@ test.describe("en la partida no se configura nada", () => {
       await expect(page.getByRole("heading", { name: "Lobby" })).toBeVisible();
       await page.getByRole("button", { name: /Empezar/ }).click();
       await dismissHandoff(page);
-      if (id === "impostor") {
-        await expect(page.locator(".pill-mode")).toHaveCount(0);
-      } else {
-        await expect(page.locator(".pill-mode")).toHaveText("Pasando el celu");
-      }
+      await expect(page.locator(".pill-mode")).toHaveCount(0);
+      await expect(page.locator(".pill-name")).toHaveCount(0);
       await assertNoConfigInPlay(page);
       await assertSingleLocalPassButton(page);
       if (id === "impostor") {
@@ -54,7 +51,7 @@ test.describe("en la partida no se configura nada", () => {
       for (const id of onlineGames) {
         const min = getGameMeta(id)?.minPlayers ?? 2;
         await host.goto(`/juego/${id}`);
-        await host.getByPlaceholder("Tu nombre de previa").fill("Lucho");
+        await host.getByPlaceholder("Tu nombre").fill("Lucho");
         await host.getByRole("button", { name: "Crear sala" }).click();
         await expect(host.locator(".code")).toBeVisible({ timeout: 20_000 });
         const code = (await host.locator(".code").innerText()).trim();

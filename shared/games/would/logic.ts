@@ -20,6 +20,7 @@ export interface WouldPublicView {
   votedIds: string[];
   readerId: string;
   totals?: { left: number; right: number };
+  picks?: { playerId: string; side: "left" | "right" }[];
 }
 
 export interface WouldPrivateView {
@@ -75,6 +76,9 @@ export const wouldEngine: GameEngine<WouldState> = {
         left: values.filter((v) => v === "left").length,
         right: values.filter((v) => v === "right").length,
       };
+      view.picks = Object.entries(state.votes).flatMap(([playerId, side]) =>
+        side === "left" || side === "right" ? [{ playerId, side }] : [],
+      );
     }
     return view;
   },

@@ -34,24 +34,24 @@ export function WhoAmIView({
   }
 
   return (
-    <div className="stack">
-      <p className="lead">El personaje está pegado en la frente de {target}.</p>
+    <div className="stack whoami-play">
+      <p className="lead whoami-turn">El personaje está pegado en la frente de {target}.</p>
       {privateView.isTarget ? (
-        <div className="secret">
+        <div className="secret whoami-blind">
           <b>Sos el que no sabe.</b>
           <p>Preguntá sí o no. Después tirate un nombre y rezá.</p>
         </div>
       ) : (
-        <div className="secret">
+        <div className="secret whoami-known">
           <div className="prompt">{privateView.character}</div>
           <p className="lead">{privateView.hint}</p>
           <small>No se lo digas. Aunque te pague un fernet.</small>
         </div>
       )}
 
-      <div className="stack">
+      <div className="stack whoami-questions">
         {publicView.questions.map((q) => (
-          <div className="card" key={q.id}>
+          <div className="whoami-q" key={q.id}>
             <b>{q.text}</b>
             <p className="lead" style={{ margin: 0 }}>
               {q.answer ? { si: "Sí", no: "No", nose: "Ni idea, che" }[q.answer] : "Todavía no contestan. Típico."}
@@ -74,19 +74,19 @@ export function WhoAmIView({
             Pregunta sí/no
             <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="¿Soy vivo…?" disabled={Boolean(open)} />
           </label>
-          <button className="btn btn-ghost" type="submit" disabled={Boolean(open)}>
+          <button className="btn whoami-ask" type="submit" disabled={Boolean(open)}>
             Preguntar
           </button>
         </form>
       ) : open ? (
         <div className="grid-2">
-          <button className="btn btn-lime" type="button" onClick={() => onAction("answer", { questionId: open.id, value: "si" })}>
+          <button className="btn whoami-yes" type="button" onClick={() => onAction("answer", { questionId: open.id, value: "si" })}>
             Sí
           </button>
-          <button className="btn btn-primary" type="button" onClick={() => onAction("answer", { questionId: open.id, value: "no" })}>
+          <button className="btn whoami-no" type="button" onClick={() => onAction("answer", { questionId: open.id, value: "no" })}>
             No
           </button>
-          <button className="btn btn-ghost" type="button" onClick={() => onAction("answer", { questionId: open.id, value: "nose" })}>
+          <button className="btn whoami-dunno" type="button" onClick={() => onAction("answer", { questionId: open.id, value: "nose" })}>
             Ni idea
           </button>
         </div>
@@ -103,9 +103,9 @@ export function WhoAmIView({
         >
           <label>
             Me juego a que soy… ({publicView.guesses.length}/{publicView.maxGuesses})
-            <input value={guess} onChange={(e) => setGuess(e.target.value)} placeholder="Messi, Moria, el Coco…" />
+            <input value={guess} onChange={(e) => setGuess(e.target.value)} placeholder="Messi, Soda, Homero…" />
           </label>
-          <button className="btn btn-gold" type="submit">
+          <button className="btn whoami-guess" type="submit">
             Adivinar
           </button>
           <button className="btn btn-ghost" type="button" onClick={() => onAction("give-up")}>

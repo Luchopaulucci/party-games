@@ -10,7 +10,6 @@ import { useOnlineAccess } from "@/lib/online-access";
 import { roomPagePath } from "@/lib/room-url";
 import { parseGameId, supportsMode } from "@/shared/games/browse";
 import { getGameMeta } from "@/shared/games/registry";
-import { titleClass } from "@/shared/ui/stickers";
 
 export default function JuegoPage() {
   const params = useParams<{ id: string }>();
@@ -40,12 +39,8 @@ export default function JuegoPage() {
 
   return (
     <Shell backHref="/" kicker={meta.name} gameId={gameId}>
-      <p className="pill">
-        {meta.emoji} {meta.name}
-      </p>
-      <h1 className={titleClass(meta.name)}>{meta.name}</h1>
-      <p className="lead">{meta.tagline}</p>
       <div className="stack">
+      <h1 className="game-intro">{meta.tagline}</h1>
       <HowToPlay text={meta.howTo} />
       <div className="stack home-modes" data-testid="home-modes">
         {local ? (
@@ -70,7 +65,7 @@ export default function JuegoPage() {
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Tu nombre de previa"
+                    placeholder="Tu nombre"
                     maxLength={18}
                   />
                 </label>

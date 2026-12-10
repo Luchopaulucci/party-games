@@ -31,6 +31,7 @@ export interface GameOptions {
   spyCount?: number;
   maxGuesses?: number;
   night?: boolean;
+  difficulty?: "facil" | "media" | "dificil" | "todas";
 }
 
 export type RoomStatus = "lobby" | "playing" | "finished";
@@ -103,6 +104,10 @@ export interface ScoreMap {
   [playerId: string]: number;
 }
 
+export interface RoundScore {
+  scores: ScoreMap;
+}
+
 export interface GameEngine<S = unknown> {
   id: GameId;
   createState(ctx: GameContext): S;
@@ -144,6 +149,7 @@ export interface ClientRoomState {
   reactions: RoomReaction[];
   night: NightState | null;
   options: GameOptions;
+  roundLog: RoundScore[];
 }
 
 export const HOST_GRACE_DEFAULT_MS = 12_000;

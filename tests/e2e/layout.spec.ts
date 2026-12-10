@@ -169,6 +169,14 @@ test.describe("layout márgenes", () => {
         await expect(page.getByRole("heading", { name: "Lobby" })).toBeVisible();
         await expect(page.getByText("pass-and-play", { exact: false })).toHaveCount(0);
         await expect(page.locator(".color-dots")).toHaveCount(0);
+        if (id === "yo-nunca") {
+          await expect(page.getByTestId("color-picker-trigger")).toHaveCount(0);
+          await expect(page.getByRole("button", { name: "fuiste" })).toHaveCount(0);
+          await expect(page.getByRole("button", { name: "Agregar" })).toHaveCount(0);
+          await expect(page.getByText("Rondas")).toBeVisible();
+          await assertLayout(page);
+          continue;
+        }
         const trigger = page.getByTestId("color-picker-trigger").first();
         await expect(trigger).toBeVisible();
         const triggerSize = await trigger.evaluate((el) => {
@@ -194,13 +202,17 @@ test.describe("layout márgenes", () => {
           await page.getByTestId("handoff-continue").click();
         }
         await expect(page.getByText("pass-and-play", { exact: false })).toHaveCount(0);
-        if (id === "impostor") {
-          await expect(page.locator(".pill-mode")).toHaveCount(0);
-        } else {
-          await expect(page.locator(".pill-mode")).toHaveText("Pasando el celu");
+        await expect(page.locator(".pill-mode")).toHaveCount(0);
+        await expect(page.locator(".pill-name")).toHaveCount(0);
+        if (id === "closest") {
+          await expect(page.getByTestId("guess-slider")).toBeVisible();
+          await expect(page.getByTestId("guess-card")).toBeVisible();
         }
-        const pillWraps = await page.locator(".pill").first().evaluate((el) => el.scrollHeight > el.clientHeight + 2);
-        expect(pillWraps, `pill partida ${id}`).toBe(false);
+        const pill = page.locator(".pill").first();
+        if ((await pill.count()) > 0) {
+          const pillWraps = await pill.evaluate((el) => el.scrollHeight > el.clientHeight + 2);
+          expect(pillWraps, `pill partida ${id}`).toBe(false);
+        }
         if (id === "impostor") {
           await expect(page.getByText(/Sos impostor|No sos impostor/)).toBeVisible();
           const secretInk = await page.locator(".secret").evaluate((el) => {

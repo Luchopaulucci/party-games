@@ -43,7 +43,7 @@ function JoinForm() {
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Tu nombre de previa"
+            placeholder="Tu nombre"
             maxLength={18}
           />
         </label>

@@ -32,8 +32,8 @@ export function ChainView({
   }
 
   return (
-    <div className="stack">
-      <p className="lead">
+    <div className="stack chain-play">
+      <p className="chain-turn">
         {privateView.isTurn
           ? "Tu turno. Una o dos palabras, no más."
           : `Se lo mandamos a ${current}. Esperá.`}
@@ -47,7 +47,10 @@ export function ChainView({
             setText("");
           }}
         >
-          <p className="prompt">Anterior: {privateView.lastWord}</p>
+          <div className="chain-last">
+            <span className="chain-last-label">Anterior</span>
+            {privateView.lastWord}
+          </div>
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -59,9 +62,9 @@ export function ChainView({
           </button>
         </form>
       ) : (
-        <div className="notice">Cuando sea tu turno te llega la última palabra. No mires el celu ajeno.</div>
+        <div className="notice chain-wait">Cuando sea tu turno te llega la última palabra. No mires el celu ajeno.</div>
       )}
-      <p className="lead">
+      <p className="chain-count">
         Palabras: {publicView.count} · una vuelta
       </p>
     </div>

@@ -26,6 +26,7 @@ export const gameOptionsSchema = z
     spyCount: z.number().int().min(1).max(4).optional(),
     maxGuesses: z.number().int().min(1).max(20).optional(),
     night: z.boolean().optional(),
+    difficulty: z.enum(["facil", "media", "dificil", "todas"]).optional(),
   })
   .strict();
 
@@ -144,6 +145,7 @@ export function sanitizeGameOptions(raw: unknown): GameOptions {
   const spyCount = gameOptionsSchema.shape.spyCount.safeParse(rec.spyCount);
   const maxGuesses = gameOptionsSchema.shape.maxGuesses.safeParse(rec.maxGuesses);
   const night = gameOptionsSchema.shape.night.safeParse(rec.night);
+  const difficulty = gameOptionsSchema.shape.difficulty.safeParse(rec.difficulty);
   if (timer.success && timer.data !== undefined) out.timerSec = timer.data;
   if (rounds.success && rounds.data !== undefined) out.rounds = rounds.data;
   if (packs.success && packs.data !== undefined) out.packs = packs.data;
@@ -152,6 +154,7 @@ export function sanitizeGameOptions(raw: unknown): GameOptions {
   if (spyCount.success && spyCount.data !== undefined) out.spyCount = spyCount.data;
   if (maxGuesses.success && maxGuesses.data !== undefined) out.maxGuesses = maxGuesses.data;
   if (night.success && night.data !== undefined) out.night = night.data;
+  if (difficulty.success && difficulty.data !== undefined) out.difficulty = difficulty.data;
   return out;
 }
 

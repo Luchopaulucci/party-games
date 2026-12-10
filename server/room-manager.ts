@@ -63,6 +63,7 @@ export interface Room {
   nightQueue: GameId[];
   nightIndex: number;
   reactions: RoomReaction[];
+  roundLog: { scores: Record<string, number> }[];
 }
 
 export interface HelloResult {
@@ -161,6 +162,7 @@ export class RoomManager {
       nightQueue: [],
       nightIndex: 0,
       reactions: [],
+      roundLog: [],
       usedContentIds: [],
       notice: null,
       createdAt,
@@ -336,6 +338,8 @@ export class RoomManager {
       room.nightQueue = [];
       room.nightIndex = 0;
     }
+    const continuing = room.status === "finished" && room.gameId === gameId && !room.options.night;
+    if (!continuing) room.roundLog = [];
     const ctx = this.context(room, sanitizeTestSeed(seed, this.allowTestSeeds));
     try {
       room.gameState = engine.createState(ctx);
@@ -378,6 +382,7 @@ export class RoomManager {
         seat.score += gained[seat.id] ?? 0;
       }
       room.scoredRound = true;
+      room.roundLog = [...(room.roundLog ?? []), { scores: gained }];
       room.status = "finished";
       const used = engine.usedContentId?.(room.gameState);
       if (used) room.usedContentIds.push(used);
@@ -477,6 +482,7 @@ export class RoomManager {
           ? { queue: room.nightQueue, index: room.nightIndex }
           : null,
         options: room.options,
+        roundLog: room.roundLog ?? [],
       };
     } catch (err) {
       console.error("[project]", err);

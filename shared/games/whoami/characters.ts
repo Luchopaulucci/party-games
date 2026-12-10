@@ -1,9 +1,12 @@
-export type WhoAmIPack = "futbolistas" | "famosos" | "politicos";
+export type WhoAmIPack = "futbolistas" | "famosos" | "bandas" | "actores" | "dibujos" | "superheroes";
 
 export const WHOAMI_PACKS: { id: WhoAmIPack; label: string }[] = [
   { id: "futbolistas", label: "Futbolistas" },
   { id: "famosos", label: "Famosos argentinos" },
-  { id: "politicos", label: "Políticos" },
+  { id: "bandas", label: "Bandas" },
+  { id: "actores", label: "Actores" },
+  { id: "dibujos", label: "Dibujos" },
+  { id: "superheroes", label: "Superhéroes" },
 ];
 
 export interface WhoAmICharacter {
@@ -58,18 +61,55 @@ export const WHOAMI_CHARACTERS: WhoAmICharacter[] = [
   { id: "tato", pack: "famosos", name: "Tato Bores", hint: "El hombre de negro, monólogos de domingo y la política como sketch." },
   { id: "lesluthiers", pack: "famosos", name: "Les Luthiers", hint: "Humor erudito, instrumentos imposibles y un señor que explica de más." },
 
-  { id: "peron", pack: "politicos", name: "Juan Domingo Perón", hint: "Tres veces presidente y una cantidad infinita de remeras." },
-  { id: "evita", pack: "politicos", name: "Eva Perón", hint: "Balcón, moño y un país entero discutiendo su foto." },
-  { id: "cfk", pack: "politicos", name: "Cristina Fernández de Kirchner", hint: "Patria, pulsera y un discurso de 40 minutos." },
-  { id: "nestor", pack: "politicos", name: "Néstor Kirchner", hint: "Santa Cruz, 2003 y un «vamos por todo» que todavía suena." },
-  { id: "milei", pack: "politicos", name: "Javier Milei", hint: "Pelos, motosierra y un perro en el lore." },
-  { id: "alfonsin", pack: "politicos", name: "Raúl Alfonsín", hint: "1983, la plaza y «felices Pascuas»." },
-  { id: "menem", pack: "politicos", name: "Carlos Menem", hint: "Riojano, Ferrari y un país conversor." },
-  { id: "macri", pack: "politicos", name: "Mauricio Macri", hint: "PRO, Boca y un gobierno que se discutió en asado." },
-  { id: "yrigoyen", pack: "politicos", name: "Hipólito Yrigoyen", hint: "El peludo. Sufragio secreto y un radicalismo de leyenda." },
-  { id: "sarmiento", pack: "politicos", name: "Domingo Faustino Sarmiento", hint: "Escuelas, Facundo y una cara en el billete viejo." },
-  { id: "mitre", pack: "politicos", name: "Bartolomé Mitre", hint: "Presidente, historiador y el diario La Nación." },
-  { id: "illia", pack: "politicos", name: "Arturo Illia", hint: "El médico de Cruz del Eje. Austero, derrocado, recordado." },
+  { id: "soda", pack: "bandas", name: "Soda Stereo", hint: "Cerati, De música ligera y un estadio que todavía la canta." },
+  { id: "redondos", pack: "bandas", name: "Los Redondos", hint: "Patricio Rey. Ji ji ji, un misil y un recital eterno." },
+  { id: "renga", pack: "bandas", name: "La Renga", hint: "El cielo del sur. Rock de cancha y un himno de tribuna." },
+  { id: "queen", pack: "bandas", name: "Queen", hint: "Freddie, bigote y un We Will Rock You que sale en cualquier casamiento." },
+  { id: "beatles", pack: "bandas", name: "The Beatles", hint: "Cuatro de Liverpool. Yellow Submarine y el pelo largo." },
+  { id: "miranda", pack: "bandas", name: "Miranda!", hint: "Don, Juliana y un pop de previa con signo de exclamación." },
+  { id: "babasonicos", pack: "bandas", name: "Babasónicos", hint: "Yegua, Irresponsables y un rock raro que igual suena en la radio." },
+  { id: "divididos", pack: "bandas", name: "Divididos", hint: "La aplanadora del rock. Spinetta los bendijo y el bajo te mueve el pecho." },
+  { id: "tanbionica", pack: "bandas", name: "Tan Biónica", hint: "Ciudad mágica, Chano y un coro que se canta en el bondi." },
+  { id: "coldplay", pack: "bandas", name: "Coldplay", hint: "Pulseras de luces, Yellow y un estadio amarillo." },
+  { id: "abba", pack: "bandas", name: "ABBA", hint: "Dancing Queen, mamelucos brillosos y un karaoke obligatorio." },
+  { id: "daftpunk", pack: "bandas", name: "Daft Punk", hint: "Cascos, Get Lucky y un robot que se retiró con un video." },
+
+  { id: "oreiro", pack: "actores", name: "Natalia Oreiro", hint: "Muñeca brava, rubia y una telenovela que se vio en todo el barrio." },
+  { id: "sbaraglia", pack: "actores", name: "Leonardo Sbaraglia", hint: "Plata dulce, cara de cine y un galán que envejece bien." },
+  { id: "suar", pack: "actores", name: "Adrián Suar", hint: "Pol-ka, comedia y la cara de «yo produzco esto»." },
+  { id: "peretti", pack: "actores", name: "Diego Peretti", hint: "El secreto de sus ojos y un tipo que parece tu tío y tu villano." },
+  { id: "griselda", pack: "actores", name: "Griselda Siciliani", hint: "Educando a Nina, comedia y un timing de stand up." },
+  { id: "brandoni", pack: "actores", name: "Luis Brandoni", hint: "Esperando la carroza y un viejo que discute en cualquier mesa." },
+  { id: "lopilato", pack: "actores", name: "Luisana Lopilato", hint: "Rebelde Way, rubia y una serie que pasó por todos los colegios." },
+  { id: "delaserna", pack: "actores", name: "Rodrigo de la Serna", hint: "El Diablo de La Casa de Papel y un argentino en Madrid." },
+  { id: "dicaprio", pack: "actores", name: "Leonardo DiCaprio", hint: "Titanic, el oso y un Oscar que tardó una vida." },
+  { id: "hanks", pack: "actores", name: "Tom Hanks", hint: "Forrest Gump, una caja de chocolates y la cara del tipo bueno." },
+  { id: "pena", pack: "actores", name: "Florencia Peña", hint: "Casados con hijos, risa fuerte y un living de los 2000." },
+  { id: "rago", pack: "actores", name: "Pablo Rago", hint: "El hijo de El secreto de sus ojos. Cara de pibe eterno." },
+
+  { id: "homero", pack: "dibujos", name: "Homero Simpson", hint: "D'oh, donas y una planta nuclear en Springfield." },
+  { id: "bob", pack: "dibujos", name: "Bob Esponja", hint: "Fondo de Bikini, una piña y un vecino que odia todo." },
+  { id: "shrek", pack: "dibujos", name: "Shrek", hint: "Ogro verde, pantano y un burro que no se calla." },
+  { id: "mickey", pack: "dibujos", name: "Mickey Mouse", hint: "Orejas redondas, guantes blancos y el castillo de Disney." },
+  { id: "pikachu", pack: "dibujos", name: "Pikachu", hint: "Amarillo, cachetes rojos y un «pika» que parte un recreo." },
+  { id: "mario", pack: "dibujos", name: "Mario", hint: "Bigote, overol rojo y un hongo que te hace grande." },
+  { id: "goku", pack: "dibujos", name: "Goku", hint: "Pelo parado, esferas del dragón y un grito que se escucha en el barrio." },
+  { id: "elsa", pack: "dibujos", name: "Elsa", hint: "Let it go, un castillo de hielo y una hermana pelirroja." },
+  { id: "scooby", pack: "dibujos", name: "Scooby-Doo", hint: "Gran danés, Scooby galletas y una pandilla en una combi." },
+  { id: "bugs", pack: "dibujos", name: "Bugs Bunny", hint: "¿Qué hay de nuevo, viejo? Zanahoria y un conejo gris." },
+  { id: "stitch", pack: "dibujos", name: "Stitch", hint: "Experimento 626, azul, orejas grandes y una nena hawaiana." },
+  { id: "peppa", pack: "dibujos", name: "Peppa Pig", hint: "Chanclas, un charco y una familia de chanchos." },
+
+  { id: "spiderman", pack: "superheroes", name: "Spider-Man", hint: "Un gran poder, una gran responsabilidad y una máscara roja." },
+  { id: "batman", pack: "superheroes", name: "Batman", hint: "Murciélago, Gotham y un millonario que no duerme." },
+  { id: "ironman", pack: "superheroes", name: "Iron Man", hint: "Armadura roja, barba y un tipo que se llama Tony." },
+  { id: "wonderwoman", pack: "superheroes", name: "Wonder Woman", hint: "Lazo, tiara y una amazona que para las balas." },
+  { id: "hulk", pack: "superheroes", name: "Hulk", hint: "Verde, enojado y un científico que se rompe la remera." },
+  { id: "superman", pack: "superheroes", name: "Superman", hint: "Capa, una S en el pecho y un periodista con lentes." },
+  { id: "capamerica", pack: "superheroes", name: "Capitán América", hint: "Escudo redondo, un soldado congelado y «yo puedo hacer esto todo el día»." },
+  { id: "thor", pack: "superheroes", name: "Thor", hint: "Martillo, pelo largo y un dios que habla como de teatro." },
+  { id: "deadpool", pack: "superheroes", name: "Deadpool", hint: "Rojo, dos espadas y un tipo que le habla a la cámara." },
+  { id: "blackpanther", pack: "superheroes", name: "Black Panther", hint: "Wakanda, garras y un traje violeta que absorbe los golpes." },
 ];
 
 export function filterWhoAmI(packs?: string[]): WhoAmICharacter[] {

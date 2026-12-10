@@ -28,7 +28,7 @@ describe("sistema Slush / La Previa", () => {
   });
 
   it("documenta las reglas de producto y QA de tinta", () => {
-    expect(design).toContain("LA PREVIA");
+    expect(design).toContain("PARTYPACK");
     expect(design).toContain("Listo, pasá el celu");
     expect(design).toContain("Nunca adentro de la partida");
     expect(design).toContain("#5c4ade");

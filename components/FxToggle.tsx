@@ -16,13 +16,14 @@ export function FxToggle() {
       </span>
       <input
         type="checkbox"
+        className="check check-round"
         checked={on}
         onChange={() => {
           const next = !on;
           setOn(next);
           setFxEnabled(next);
         }}
-        style={{ width: 22, height: 22, accentColor: "var(--color-carbon)" }}
+        aria-label="Sonido y vibración"
       />
     </label>
   );

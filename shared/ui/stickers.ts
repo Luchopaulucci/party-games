@@ -27,11 +27,11 @@ export const GAME_STICKER: Record<GameId, StickerName> = {
   "completa-frase": "blue",
   mentira: "ember",
   reflejos: "mint",
-  "yo-nunca": "sun",
+  "yo-nunca": "blue",
   tutti: "lavender",
   trivia: "violet",
   cadena: "blue",
-  emoji: "mint",
+  emoji: "lavender",
   preferis: "ember",
 };
 

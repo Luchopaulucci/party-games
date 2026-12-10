@@ -2,7 +2,7 @@ import { localGameError, supportsMode } from "@/shared/games/browse";
 import { orderNightQueue } from "@/shared/games/night";
 import { getEngine, getGameMeta } from "@/shared/games/registry";
 import { mulberry32 } from "@/shared/rng";
-import type { GameId, GameOptions, RoomStatus } from "@/shared/types";
+import type { GameId, GameOptions, RoomStatus, RoundScore } from "@/shared/types";
 import { nextPlayerColor } from "@/shared/ui/colors";
 
 export interface LocalPlayer {
@@ -27,6 +27,7 @@ export interface LocalMatch {
   options: GameOptions;
   nightQueue: GameId[];
   nightIndex: number;
+  roundLog: RoundScore[];
 }
 
 export function localStorageKey(gameId: GameId): string {
@@ -65,6 +66,7 @@ export function createLocalMatch(input: { name: string; color?: string }[] | str
     options: {},
     nightQueue: [],
     nightIndex: 0,
+    roundLog: [],
   };
 }
 
@@ -77,6 +79,7 @@ export function hydrateMatch(raw: LocalMatch): LocalMatch {
     options: raw.options ?? {},
     nightQueue: raw.nightQueue ?? [],
     nightIndex: raw.nightIndex ?? 0,
+    roundLog: raw.roundLog ?? [],
     players: raw.players.map((p) => {
       const color = p.color || nextPlayerColor(used);
       used.push(color);
@@ -112,6 +115,7 @@ export function startLocalGame(
     picante: pack?.picante ?? match.picante ?? false,
     options: pack?.options ?? match.options ?? {},
   };
+  const continuing = next.status === "finished" && next.gameId === gameId && !next.options.night;
   const gameState = engine.createState(ctx(next));
   let nightQueue = next.nightQueue ?? [];
   let nightIndex = next.nightIndex ?? 0;
@@ -137,6 +141,7 @@ export function startLocalGame(
     revealQueue: revealQueueFor(gameId, gameState, next.players.map((p) => p.id)),
     nightQueue,
     nightIndex,
+    roundLog: continuing ? next.roundLog ?? [] : [],
   };
 }
 
@@ -151,7 +156,8 @@ export function nextLocalRound(match: LocalMatch): LocalMatch | string {
   return startLocalGame(match, match.gameId);
 }
 
-function revealQueueFor(_gameId: GameId, state: unknown, ids: string[]): string[] {
+function revealQueueFor(gameId: GameId, state: unknown, ids: string[]): string[] {
+  if (gameId === "yo-nunca") return [];
   if (!state || typeof state !== "object") return ids;
   const rec = state as Record<string, unknown>;
   const keys = ["storytellerId", "chooserId", "currentId", "targetId"];
@@ -163,14 +169,14 @@ function revealQueueFor(_gameId: GameId, state: unknown, ids: string[]): string[
 const PASS_AFTER: Partial<Record<GameId, string[]>> = {
   closest: ["guess"],
   impostor: ["ready"],
-  emoji: ["pass"],
+  emoji: ["guess"],
   mentira: ["write", "vote"],
   "completa-frase": ["write", "vote"],
   cadena: ["word"],
   votacion: ["vote"],
   reflejos: ["stop"],
   trivia: ["answer"],
-  espia: ["vote"],
+  espia: ["ready", "vote"],
 };
 
 function gamePhase(match: LocalMatch): string | undefined {
@@ -228,6 +234,7 @@ export function localAction(
   if (engine.isFinished(gameState) && !match.scoredRound) {
     const gained = engine.scores(gameState);
     next.players = match.players.map((p) => ({ ...p, score: p.score + (gained[p.id] ?? 0) }));
+    next.roundLog = [...(match.roundLog ?? []), { scores: gained }];
     next.scoredRound = true;
     next.status = "finished";
     const used = engine.usedContentId?.(gameState);

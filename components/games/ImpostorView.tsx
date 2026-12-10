@@ -43,29 +43,35 @@ export function ImpostorView({
   }
 
   if (publicView.phase === "role") {
+    const word = privateView.word ?? "";
+    const wordSize = word.length > 16 ? "is-long" : word.length > 9 ? "is-mid" : "";
     return (
-      <div className="stack">
-        <p className="lead">
-          Categoría: {publicView.category}. Hay {publicView.impostorCount} impostor
-          {publicView.impostorCount === 1 ? "" : "es"}. Mirá solo tu rol.
-        </p>
-        <div className="secret">
+      <div className="stack impostor-role">
+        <div className="impostor-meta">
+          <span className="impostor-chip">{publicView.category}</span>
+          <span className="impostor-chip">
+            {publicView.impostorCount} impostor{publicView.impostorCount === 1 ? "" : "es"}
+          </span>
+        </div>
+        <div className="secret impostor-secret">
           {privateView.isImpostor ? (
             <>
-              <div className="prompt">Sos impostor</div>
-              <p>No sabés la palabra. Chamuyá y sobreviví. El resto no ve esto.</p>
+              <p className="impostor-kicker">Sos impostor</p>
+              <div className="impostor-word">Sin palabra</div>
+              <p className="impostor-hint">Chamuyá y sobreviví. El resto no ve esto.</p>
             </>
           ) : (
             <>
-              <div className="prompt">No sos impostor</div>
-              <p className="lead" style={{ margin: 0 }}>
-                La palabra: <b>{privateView.word}</b>
-              </p>
-              <p>Charlá sin soltarla. El resto no ve tu rol.</p>
+              <p className="impostor-kicker">No sos impostor</p>
+              <div className={`impostor-word ${wordSize}`}>
+                <span className="impostor-word-label">La palabra</span>
+                {word}
+              </div>
+              <p className="impostor-hint">Charlá sin soltarla. El resto no ve tu rol.</p>
             </>
           )}
         </div>
-        <p className="lead">Reloj de charla: {clockLabel(publicView.discussSec)}.</p>
+        <p className="impostor-clock">Reloj de charla: {clockLabel(publicView.discussSec)}</p>
         {privateView.ready ? (
           <div className="notice">{local ? "Listo. Pasá el celu." : "Ya diste OK. Esperá al resto."}</div>
         ) : (
