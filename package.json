@@ -1,6 +1,6 @@
 {
   "name": "party-games",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "description": "Juegos para la juntada. Online con salas o pasate el teléfono.",
   "scripts": {

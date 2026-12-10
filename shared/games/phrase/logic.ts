@@ -1,7 +1,7 @@
 import type { GameEngine, ScoreMap } from "../../types";
 import { pickRandom, shuffle } from "../../rng";
 import { pickRandomReader } from "../../play/reader";
-import { normalize, sameText, totalsFromVotes } from "../helpers";
+import { sameText, totalsFromVotes } from "../helpers";
 import { PHRASE_PROMPTS } from "./prompts";
 
 export type PhrasePhase = "write" | "present" | "vote" | "reveal";
@@ -158,10 +158,7 @@ export const phraseEngine: GameEngine<PhraseState> = {
   scores(state): ScoreMap {
     if (state.phase !== "reveal") return {};
     const out: ScoreMap = {};
-    const texts = state.answers.map((a) => normalize(a.text));
     for (const a of state.answers) {
-      const jinx = texts.filter((t) => t === normalize(a.text)).length > 1;
-      if (jinx) continue;
       const votes = Object.values(state.votes).filter((id) => id === a.id).length;
       if (votes) out[a.playerId] = votes;
     }

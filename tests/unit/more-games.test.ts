@@ -51,6 +51,21 @@ describe("completa-frase", () => {
     expect(phraseEngine.isFinished(s)).toBe(true);
     expect(JSON.stringify(phraseEngine.publicView(s))).not.toMatch(/"votes":\{/);
   });
+
+  it("cada voto suma un punto aunque dos hayan escrito lo mismo", () => {
+    const c = ctx({ prompt: "hola ___" });
+    let s = phraseEngine.createState(c);
+    s = phraseEngine.reduce(s, { type: "write", payload: { text: "fernet" } }, "a", c);
+    s = phraseEngine.reduce(s, { type: "write", payload: { text: "fernet" } }, "b", c);
+    s = phraseEngine.reduce(s, { type: "write", payload: { text: "mate" } }, "c", c);
+    s = phraseEngine.reduce(s, { type: "write", payload: { text: "birra" } }, "d", c);
+    while (s.phase === "present") s = phraseEngine.reduce(s, { type: "next" }, "a", c);
+    s = phraseEngine.reduce(s, { type: "vote", payload: { answerId: "a-b" } }, "a", c);
+    s = phraseEngine.reduce(s, { type: "vote", payload: { answerId: "a-a" } }, "b", c);
+    s = phraseEngine.reduce(s, { type: "vote", payload: { answerId: "a-a" } }, "c", c);
+    s = phraseEngine.reduce(s, { type: "vote", payload: { answerId: "a-c" } }, "d", c);
+    expect(phraseEngine.scores(s)).toEqual({ a: 2, b: 1, c: 1 });
+  });
 });
 
 describe("mentira", () => {

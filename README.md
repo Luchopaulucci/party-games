@@ -23,7 +23,7 @@ Extras de sala (timer, rondas, impostores/espías, **noche de juegos**) van en e
 | **¿Más o menos?** | Rango que se achica. Timeout revela. |
 | **Espía** | [Spyfall](https://hobbyworldint.com/portfolio-item/spyfall/): 8 min típicos, el espía puede adivinar el lugar, N rondas. Acá: timer, spy count 1/2, oficio por civil. |
 | **¿Quién es más probable?** | “Most likely to”. Solo totales. |
-| **Completá la frase** | [Quiplash](https://jackbox.wiki/wiki/Quiplash): todos escriben, se vota, JINX si copian, puntos = votos. Sin mapa votante→respuesta. |
+| **Completá la frase** | [Quiplash](https://jackbox.wiki/wiki/Quiplash): todos escriben, se vota, puntos = votos. Sin mapa votante→respuesta. |
 | **Mentira creíble** | Two truths and a lie + scoring tipo [Fibbage](https://jackboxgames.fandom.com/wiki/Fibbage_(series)): el narrador suma si te creen. Totales por frase. |
 | **Reflejos** | Primer toque correcto suma, el error resta. La opción buena no viaja hasta el cierre. |
 | **Yo nunca** | Never Have I Ever. **Solo totales** de “yo sí”, nunca quién levantó la mano. |

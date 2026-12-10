@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emojiEngine } from "@/shared/games/emoji/logic";
+import { phraseEngine } from "@/shared/games/phrase/logic";
 import { reflexEngine } from "@/shared/games/reflex/logic";
 import { triviaEngine } from "@/shared/games/trivia/logic";
 import { mulberry32 } from "@/shared/rng";
@@ -58,5 +59,31 @@ describe("cierre de ronda", () => {
     expect(model?.hero).toBe("El Rey León");
     expect(model?.rows.find((row) => row.playerId === "a")).toMatchObject({ value: "rey leon", points: 1 });
     expect(model?.rows.find((row) => row.playerId === "b")?.points).toBe(0);
+  });
+
+  it("en completa la frase el punto es el voto, aunque la frase esté repetida", () => {
+    const ids = ["a", "b", "c"];
+    const c = {
+      playerIds: ids,
+      rng: mulberry32(4),
+      seed: { prompt: "hola ___" },
+      now: () => 1_000_000,
+    };
+    let state = phraseEngine.createState(c);
+    state = phraseEngine.reduce(state, { type: "write", payload: { text: "fernet" } }, "a", c);
+    state = phraseEngine.reduce(state, { type: "write", payload: { text: "fernet" } }, "b", c);
+    state = phraseEngine.reduce(state, { type: "write", payload: { text: "mate" } }, "c", c);
+    while (state.phase === "present") state = phraseEngine.reduce(state, { type: "next" }, "a", c);
+    state = phraseEngine.reduce(state, { type: "vote", payload: { answerId: "a-b" } }, "a", c);
+    state = phraseEngine.reduce(state, { type: "vote", payload: { answerId: "a-a" } }, "b", c);
+    state = phraseEngine.reduce(state, { type: "vote", payload: { answerId: "a-a" } }, "c", c);
+    const model = buildGameResult("completa-frase", phraseEngine.publicView(state), [
+      { id: "a", name: "Lucho" },
+      { id: "b", name: "Meli" },
+      { id: "c", name: "Coco" },
+    ]);
+    expect(model?.rows.find((row) => row.playerId === "a")).toMatchObject({ value: "2", points: 2 });
+    expect(model?.rows.find((row) => row.playerId === "b")).toMatchObject({ value: "1", points: 1 });
+    expect(model?.rows.find((row) => row.playerId === "c")).toMatchObject({ value: "0", points: 0 });
   });
 });

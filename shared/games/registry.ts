@@ -87,7 +87,7 @@ const IMPLEMENTED: GameMeta[] = [
     name: "Completá la frase",
     emoji: "✍️",
     tagline: "Arranca inocente y termina en terapia.",
-    description: "Quiplash: todos escriben, se vota el más gracioso. JINX si copian.",
+    description: "Todos escriben y se vota la más graciosa. Cada voto suma un punto.",
     minPlayers: 3,
     maxPlayers: 12,
     implemented: true,

@@ -1,7 +1,6 @@
 import type { ChainPublicView } from "../games/chain/logic";
 import type { EmojiPublicView } from "../games/emoji/logic";
 import { EMOJI_DIFFICULTY_LABEL, EMOJI_KIND_LABEL } from "../games/emoji/puzzles";
-import { normalize } from "../games/helpers";
 import type { HigherLowerPublicView } from "../games/higherlower/logic";
 import type { ImpostorPublicView } from "../games/impostor/logic";
 import type { LiePublicView } from "../games/lie/logic";
@@ -232,21 +231,19 @@ function impostorResult(view: ImpostorPublicView, players: ResultPlayer[]): Game
 
 function phraseResult(view: PhrasePublicView, players: ResultPlayer[]): GameResultModel {
   const answers = view.answers ?? [];
-  const texts = answers.map((answer) => normalize(answer.text));
   const votesOf = (id: string) => view.totals?.find((row) => row.id === id)?.count ?? 0;
   const top = [...answers].sort((a, b) => votesOf(b.id) - votesOf(a.id))[0];
   return pack(
     { kicker: "La frase", prompt: view.prompt, hero: top?.text ?? view.prompt },
     players.map((player) => {
       const answer = answers.find((item) => item.playerId === player.id);
-      const votes = answer ? (view.totals?.find((row) => row.id === answer.id)?.count ?? 0) : 0;
-      const jinx = answer ? texts.filter((text) => text === normalize(answer.text)).length > 1 : false;
+      const votes = answer ? votesOf(answer.id) : 0;
       return {
         playerId: player.id,
         label: "Votos",
         value: String(votes),
-        secondary: !answer ? "No escribió" : jinx ? `${answer.text} · repetida` : answer.text,
-        points: answer && !jinx ? votes : 0,
+        secondary: answer?.text ?? "No escribió",
+        points: votes,
       };
     }),
     players,
