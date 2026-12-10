@@ -12,7 +12,6 @@ export function FxToggle() {
     <label className="player" style={{ display: "flex", justifyContent: "space-between" }}>
       <span>
         <strong>Sonido y vibración</strong>
-        <small>Opcional. Se queda en este celu.</small>
       </span>
       <input
         type="checkbox"
