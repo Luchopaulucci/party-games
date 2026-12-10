@@ -167,6 +167,23 @@ describe("RoomManager", () => {
     mgr.dispose();
   });
 
+  it("el anfitrión saca a un invitado y no se puede sacar a sí mismo", () => {
+    const mgr = new RoomManager({ allowTestSeeds: true, sweepIntervalMs: 0 });
+    const host = mgr.createRoom("Lucho");
+    expect(host.ok).toBe(true);
+    if (!host.ok) return;
+    const guest = mgr.joinRoom(host.code, "Meli");
+    expect(guest.ok).toBe(true);
+    if (!guest.ok) return;
+    expect(mgr.kick(host.code, guest.playerId, host.playerId)).toBe("Solo el anfitrión saca gente.");
+    expect(mgr.kick(host.code, host.playerId, host.playerId)).toBe("No te podés sacar a vos.");
+    const kicked = mgr.kick(host.code, host.playerId, guest.playerId);
+    expect(kicked).toMatchObject({ seat: { name: "Meli" } });
+    expect(mgr.rooms.get(host.code)?.seats.map((s) => s.name)).toEqual(["Lucho"]);
+    expect(mgr.rooms.get(host.code)?.notice?.text).toBe("Meli quedó afuera.");
+    mgr.dispose();
+  });
+
   it("si sale el anfitrión se borra la sala; si sale otro, no", () => {
     const mgr = new RoomManager({ allowTestSeeds: true, sweepIntervalMs: 0 });
     const host = mgr.createRoom("Lucho");

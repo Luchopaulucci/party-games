@@ -1285,6 +1285,49 @@ select:focus-visible {
   image-rendering: pixelated;
 }
 
+.join-share {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.join-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--color-paper);
+  color: var(--color-carbon);
+  border: 1px solid var(--color-carbon);
+  border-radius: 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.join-share-btn {
+  width: auto;
+  flex: 0 0 auto;
+  background: var(--color-mint);
+  color: var(--color-carbon);
+  border-color: var(--color-carbon);
+}
+
+.btn-kick {
+  width: auto;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--color-ember);
+  color: var(--color-carbon);
+  border-color: var(--color-carbon);
+}
+
 .code {
   font-family: "Bowlby One", var(--font-display), "Arial Black", Impact, sans-serif;
   font-size: clamp(1.6rem, 9vw, 3rem);

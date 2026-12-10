@@ -406,6 +406,20 @@ export class RoomManager {
     return this.startGame(code, hostId, room.gameId);
   }
 
+  kick(code: string, hostId: string, targetId: string): { seat: Seat } | string {
+    const room = this.rooms.get(code);
+    if (!room) return "Sala introvable.";
+    if (room.hostId !== hostId) return "Solo el anfitrión saca gente.";
+    if (targetId === hostId) return "No te podés sacar a vos.";
+    const seat = room.seats.find((s) => s.id === targetId);
+    if (!seat) return "Esa persona ya no está.";
+    room.seats = room.seats.filter((s) => s.id !== targetId);
+    room.notice = { kind: "info", text: `${seat.name} quedó afuera.` };
+    room.lastActivityAt = this.now();
+    this.emit(room);
+    return { seat };
+  }
+
   leaveRoom(code: string, playerId: string): { closed: boolean; text?: string } | string {
     const room = this.rooms.get(code);
     if (!room) return "Sala introvable.";

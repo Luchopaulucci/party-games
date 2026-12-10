@@ -95,7 +95,14 @@ export const actionPayloadSchema = z
   })
   .strict();
 
+export const kickPayloadSchema = z
+  .object({
+    playerId: z.string().min(1).max(40),
+  })
+  .strict();
+
 export type HelloPayload = z.infer<typeof helloPayloadSchema>;
+export type KickPayload = z.infer<typeof kickPayloadSchema>;
 export type StartGamePayload = z.infer<typeof startGamePayloadSchema>;
 export type ActionPayload = z.infer<typeof actionPayloadSchema>;
 

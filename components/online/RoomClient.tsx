@@ -35,6 +35,7 @@ export function RoomClient({
   preferredGame = null,
   registerLeave,
   onRoomClosed,
+  onGameName,
 }: {
   code?: string;
   name: string;
@@ -42,6 +43,7 @@ export function RoomClient({
   preferredGame?: GameId | null;
   registerLeave?: (fn: () => void) => void;
   onRoomClosed?: (text?: string) => void;
+  onGameName?: (name: string) => void;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [waking, setWaking] = useState(false);
@@ -140,10 +142,19 @@ export function RoomClient({
   const joinUrl = useMemo(() => {
     if (!state) return "";
     const origin = currentShareOrigin();
-    return origin ? roomShareUrl(state.code, origin) : "";
-  }, [state]);
+    return origin ? roomShareUrl(state.code, origin, preferredGame) : "";
+  }, [state, preferredGame]);
 
-  function send(type: "startGame" | "action" | "nextRound" | "toLobby" | "react" | "leaveRoom", payload?: unknown) {
+  useEffect(() => {
+    const id = state?.gameId ?? preferredGame;
+    const label = id ? getGameMeta(id)?.name : null;
+    onGameName?.(label ?? "Sala");
+  }, [state?.gameId, preferredGame, onGameName]);
+
+  function send(
+    type: "startGame" | "action" | "nextRound" | "toLobby" | "react" | "leaveRoom" | "kick",
+    payload?: unknown,
+  ) {
     if (!socket) return;
     const onAck = (res?: { ok?: boolean; error?: string }) => {
       if (res && res.ok === false && res.error) setError(res.error);
@@ -152,7 +163,7 @@ export function RoomClient({
       socket.emit("action", payload, onAck);
       return;
     }
-    if (type === "startGame" || type === "react") {
+    if (type === "startGame" || type === "react" || type === "kick") {
       socket.emit(type, payload, onAck);
       return;
     }
@@ -243,9 +254,6 @@ export function RoomClient({
           {joinUrl ? (
             <>
               <QrCard value={joinUrl} code={state.code} />
-              <p className="lead join-url" style={{ textAlign: "center", margin: 0 }}>
-                Link: {joinUrl}
-              </p>
             </>
           ) : (
             <div className="card stack">
@@ -257,7 +265,11 @@ export function RoomClient({
           )}
           <div className="card stack">
             <h2>La barra</h2>
-            <PlayerList players={state.players} youId={state.you.id} />
+            <PlayerList
+              players={state.players}
+              youId={state.you.id}
+              onKick={state.canHost ? (id) => send("kick", { playerId: id }) : undefined}
+            />
           </div>
           {state.canHost ? (
             selectedGame && selectedMeta ? (

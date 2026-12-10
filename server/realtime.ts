@@ -6,10 +6,12 @@ import {
   SERVER_SAFE_ERROR,
   actionPayloadSchema,
   helloPayloadSchema,
+  kickPayloadSchema,
   reactPayloadSchema,
   startGamePayloadSchema,
   type ActionPayload,
   type HelloPayload,
+  type KickPayload,
   type StartGamePayload,
 } from "../shared/protocol";
 import { MAX_HTTP_BUFFER_SIZE } from "../shared/types";
@@ -108,6 +110,29 @@ export function createRealtimeServer(httpServer: HttpServer, opts: CreateRealtim
       if (!data.code || !data.playerId) return cb?.({ ok: false, error: "Sin asiento." });
       const error = rooms.react(data.code, data.playerId, payload.emoji);
       cb?.(error ? { ok: false, error } : { ok: true });
+    });
+
+    onValidated(socket, "kick", kickPayloadSchema, (payload: KickPayload, cb) => {
+      const data = socket.data as SocketData;
+      if (!data.code || !data.playerId) return cb?.({ ok: false, error: "Sin asiento." });
+      const result = rooms.kick(data.code, data.playerId, payload.playerId);
+      if (typeof result === "string") return cb?.({ ok: false, error: result });
+      const code = data.code;
+      for (const sid of result.seat.socketIds) {
+        const target = io.sockets.sockets.get(sid);
+        if (target) {
+          const seated = target.data as SocketData;
+          target.leave(code);
+          seated.code = undefined;
+          seated.token = undefined;
+          seated.playerId = undefined;
+        }
+        io.to(sid).emit("roomClosed", {
+          text: "El anfitrión te sacó de la sala.",
+          reason: "kicked",
+        });
+      }
+      cb?.({ ok: true });
     });
 
     onValidated(socket, "leaveRoom", null, (_payload, cb) => {

@@ -9,10 +9,12 @@ export function PlayerList({
   players,
   youId,
   showScores = false,
+  onKick,
 }: {
   players: { id: string; name: string; score: number; connected?: boolean; isHost?: boolean; color?: string }[];
   youId?: string;
   showScores?: boolean;
+  onKick?: (playerId: string) => void;
 }) {
   const list = showScores ? [...players].sort((a, b) => b.score - a.score) : players;
   return (
@@ -31,6 +33,11 @@ export function PlayerList({
             </small>
           </div>
           {showScores ? <div className="score">{p.score}</div> : null}
+          {onKick && !p.isHost ? (
+            <button className="btn btn-kick" type="button" aria-label={`Sacar a ${p.name}`} onClick={() => onKick(p.id)}>
+              Sacar
+            </button>
+          ) : null}
         </div>
       ))}
     </div>

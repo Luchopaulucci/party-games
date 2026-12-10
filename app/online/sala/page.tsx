@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useRef } from "react";
+import { Suspense, useCallback, useRef, useState } from "react";
 import { OnlineUnavailable } from "@/components/online/OnlineUnavailable";
 import { RoomClient } from "@/components/online/RoomClient";
 import { Shell } from "@/components/Shell";
@@ -9,6 +9,7 @@ import { useOnlineAccess } from "@/lib/online-access";
 import { parseRoomCode } from "@/lib/room-url";
 import { clearSession, readSession } from "@/lib/session";
 import { parseGameId } from "@/shared/games/browse";
+import { getGameMeta } from "@/shared/games/registry";
 
 function RoomInner() {
   const search = useSearchParams();
@@ -21,11 +22,15 @@ function RoomInner() {
   const name = nameFromQuery || stored?.name || "Invitado";
   const token = stored?.token;
   const preferredGame = parseGameId(search.get("game"));
+  const [kicker, setKicker] = useState(() =>
+    preferredGame ? getGameMeta(preferredGame)?.name ?? "Sala" : "Sala",
+  );
+  const onGameName = useCallback((label: string) => setKicker(label), []);
 
   return (
     <Shell
       backHref="/"
-      kicker="sala"
+      kicker={kicker}
       exitBody={
         rawCode
           ? "Si sos el anfitrión, se cae la sala para todos. Si no, salís vos nomas."
@@ -46,6 +51,7 @@ function RoomInner() {
           registerLeave={(fn) => {
             leaveRef.current = fn;
           }}
+          onGameName={onGameName}
           onRoomClosed={() => {
             if (rawCode) clearSession(rawCode);
             router.replace("/");

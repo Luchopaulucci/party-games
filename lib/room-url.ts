@@ -21,13 +21,15 @@ export function roomPagePath(input: {
   return qs ? `/online/sala?${qs}` : "/online/sala";
 }
 
-export function roomSharePath(code: string): string {
-  return `/online?code=${code.toUpperCase()}`;
+export function roomSharePath(code: string, game?: string | null): string {
+  const q = new URLSearchParams({ code: code.toUpperCase() });
+  if (game) q.set("game", game);
+  return `/online?${q.toString()}`;
 }
 
-export function roomShareUrl(code: string, origin: string): string {
+export function roomShareUrl(code: string, origin: string, game?: string | null): string {
   const base = origin.replace(/\/$/, "");
-  return `${base}${roomSharePath(code)}`;
+  return `${base}${roomSharePath(code, game)}`;
 }
 
 export function shareOrigin(input: {

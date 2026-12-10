@@ -128,12 +128,12 @@ export function Shell({
         {confirmExit ? (
           <button type="button" className="brand" data-testid="brand-exit" onClick={requestExit}>
             <Wordmark brandRef={brandRef} />
-            {kicker ? <span className="brand-kicker">{kicker}</span> : null}
+            {kicker ? <span className="brand-kicker" title={kicker}>{kicker}</span> : null}
           </button>
         ) : (
           <Link href={backHref} className="brand" data-testid="brand-link">
             <Wordmark brandRef={brandRef} />
-            {kicker ? <span className="brand-kicker">{kicker}</span> : null}
+            {kicker ? <span className="brand-kicker" title={kicker}>{kicker}</span> : null}
           </Link>
         )}
         {onExit ? (
