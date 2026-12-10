@@ -310,21 +310,20 @@ function chainResult(view: ChainPublicView, players: ResultPlayer[]): GameResult
 }
 
 function whoResult(view: WhoAmIPublicView, players: ResultPlayer[]): GameResultModel {
-  const hit = view.guesses.find((guess) => guess.correct)?.text;
+  const turns = view.turns ?? [];
   return pack(
-    {
-      kicker: "Era",
-      hero: view.character ?? "—",
-      caption: view.hint,
-      headline: view.winnerId ? `¡${nameOf(players, view.winnerId)} se la lleva!` : "Nadie le pegó",
-    },
-    players.map((player) => ({
-      playerId: player.id,
-      label: player.id === view.winnerId ? "Acertó" : "Sumó",
-      value: player.id === view.winnerId ? "3" : "0",
-      secondary: player.id === view.targetId ? "Tenía la frente" : player.id === view.winnerId ? hit : undefined,
-      points: player.id === view.winnerId ? 3 : 0,
-    })),
+    { kicker: "Puntos", hero: "Así quedó" },
+    players.map((player) => {
+      const turn = turns.find((item) => item.playerId === player.id);
+      const guessed = Boolean(turn?.guessed);
+      return {
+        playerId: player.id,
+        label: "Adivinó",
+        value: turn ? (guessed ? "Sí" : "No") : "—",
+        secondary: turn?.character,
+        points: guessed ? 1 : 0,
+      };
+    }),
     players,
   );
 }

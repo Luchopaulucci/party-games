@@ -3005,13 +3005,46 @@ select:focus-visible {
   border-color: var(--color-carbon);
 }
 
-.whoami-turn {
+.whoami-step {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.whoami-place {
   margin: 0;
   background: var(--color-sun);
   border: 1px solid var(--color-carbon);
-  border-radius: 16px;
-  padding: 10px 14px;
+  border-radius: 18px;
+  padding: 14px;
   color: var(--color-carbon);
+}
+
+.whoami-place b,
+.whoami-place p {
+  margin: 0;
+  color: var(--color-carbon);
+}
+
+.whoami-place p {
+  margin-top: 6px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.whoami-face .prompt {
+  font-size: clamp(1.8rem, 8vw, 2.6rem);
+  line-height: 0.95;
+}
+
+.whoami-face-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .whoami-blind,

@@ -32,11 +32,11 @@ const IMPLEMENTED: GameMeta[] = [
     name: "¿Quién soy?",
     emoji: "🎭",
     tagline: "Todos saben quién sos. Menos vos.",
-    description: "Personaje en la frente digital. Preguntas sí/no. Heads Up / Guess Who.",
+    description: "Se habla. El celu lo ven todos menos el que adivina. Cada acierto suma un punto.",
     minPlayers: 3,
     maxPlayers: 12,
     implemented: true,
-    howTo: "Filtros: futbolistas, famosos argentinos y políticos. Preguntá sí/no. El resto contesta. Cuando te late, tirá el nombre.",
+    howTo: "El que le toca deja el celu a la vista de todos, menos de él. Corre el timer y se habla. Al terminar se marca si adivinó, y sigue el siguiente. Al final se ven los puntos.",
   },
   {
     id: "impostor",

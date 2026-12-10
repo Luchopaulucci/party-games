@@ -43,6 +43,7 @@ export function ActiveGame({
   onAction,
   timerSec,
   local,
+  whoamiBoard,
 }: {
   gameId: GameId;
   publicView: unknown;
@@ -53,10 +54,16 @@ export function ActiveGame({
   onAction: (type: string, payload?: unknown) => void;
   timerSec?: number;
   local?: boolean;
+  whoamiBoard?: { character: string; hint: string } | null;
 }) {
   const common = { isHost, players, onAction };
   const skipTimer =
-    gameId === "impostor" || gameId === "emoji" || gameId === "closest" || gameId === "reflejos" || gameId === "yo-nunca";
+    gameId === "impostor" ||
+    gameId === "emoji" ||
+    gameId === "closest" ||
+    gameId === "reflejos" ||
+    gameId === "yo-nunca" ||
+    gameId === "whoami";
   const stage =
     gameId === "closest" || gameId === "reflejos" || gameId === "yo-nunca" || gameId === "mas-o-menos" || gameId === "emoji";
   return (
@@ -71,7 +78,14 @@ export function ActiveGame({
           {...common}
         />
       ) : gameId === "whoami" ? (
-        <WhoAmIView publicView={publicView as WhoAmIPublicView} privateView={privateView as WhoAmIPrivateView} {...common} />
+        <WhoAmIView
+          publicView={publicView as WhoAmIPublicView}
+          privateView={privateView as WhoAmIPrivateView}
+          local={local}
+          timerSec={timerSec}
+          board={whoamiBoard}
+          {...common}
+        />
       ) : gameId === "impostor" ? (
         <ImpostorView
           publicView={publicView as ImpostorPublicView}

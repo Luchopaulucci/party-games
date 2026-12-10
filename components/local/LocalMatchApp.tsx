@@ -47,6 +47,14 @@ function loadMatch(gameId: GameId): LocalMatch | null {
   }
 }
 
+function whoamiBoard(match: LocalMatch | null): { character: string; hint: string } | null {
+  if (!match || match.gameId !== "whoami" || !match.gameState || typeof match.gameState !== "object") return null;
+  const state = match.gameState as { phase?: string; character?: string; hint?: string };
+  if (state.phase !== "talk" && state.phase !== "verdict") return null;
+  if (!state.character) return null;
+  return { character: state.character, hint: state.hint ?? "" };
+}
+
 function save(gameId: GameId, match: LocalMatch | null) {
   if (!match) {
     localStorage.removeItem(localStorageKey(gameId));
@@ -304,7 +312,10 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
         <GameResult gameId={match.gameId} publicView={view.public} players={match.players} />
       ) : null}
 
-      {finished && match.roundLog.length > 0 && match.gameId !== "cadena" && (match.options.rounds ?? 1) > 1 ? (
+      {finished &&
+      match.roundLog.length > 0 &&
+      match.gameId !== "cadena" &&
+      (match.gameId === "whoami" || (match.options.rounds ?? 1) > 1) ? (
         <RoundTable players={match.players} rounds={match.roundLog} />
       ) : null}
 
@@ -320,6 +331,7 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
             players={match.players}
             timerSec={match.options.timerSec}
             local
+            whoamiBoard={whoamiBoard(match)}
             onAction={(type, payload) => {
               if (type === "pass-phone") {
                 const nextIndex = (match.passIndex + 1) % Math.max(1, match.revealQueue.length);
@@ -342,7 +354,7 @@ export function LocalMatchApp({ gameId }: { gameId: GameId }) {
         {match.status === "playing" &&
         match.revealQueue.length > 1 &&
         match.gameId &&
-        !["mentira", "impostor", "emoji", "completa-frase", "votacion", "trivia", "espia", "closest", "mas-o-menos", "reflejos", "yo-nunca"].includes(
+        !["mentira", "impostor", "emoji", "completa-frase", "votacion", "trivia", "espia", "closest", "mas-o-menos", "reflejos", "yo-nunca", "whoami"].includes(
           match.gameId,
         ) ? (
           <button

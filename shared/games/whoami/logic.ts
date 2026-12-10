@@ -2,61 +2,44 @@ import type { GameContext, GameEngine, ScoreMap } from "../../types";
 import { pickRandom } from "../../rng";
 import { filterWhoAmI, WHOAMI_CHARACTERS } from "./characters";
 
-export type WhoAmIPhase = "questioning" | "done";
-export type YesNo = "si" | "no" | "nose";
+export type WhoAmIPhase = "place" | "talk" | "verdict" | "done";
 
-export interface WhoAmIQuestion {
-  id: string;
-  by: string;
-  text: string;
-  answer: YesNo | null;
-  answeredBy: string | null;
-}
-
-export interface WhoAmIGuess {
-  text: string;
-  correct: boolean;
+export interface WhoAmITurn {
+  playerId: string;
+  character: string;
+  guessed: boolean;
 }
 
 export interface WhoAmIState {
   phase: WhoAmIPhase;
+  order: string[];
+  index: number;
+  currentId: string;
   targetId: string;
   characterId: string;
   character: string;
   hint: string;
-  questions: WhoAmIQuestion[];
-  guesses: WhoAmIGuess[];
-  maxGuesses: number;
-  winnerId: string | null;
+  usedIds: string[];
+  turns: WhoAmITurn[];
 }
 
 export interface WhoAmIPublicView {
   phase: WhoAmIPhase;
+  currentId: string;
   targetId: string;
-  hintForOthers?: never;
-  questions: WhoAmIQuestion[];
-  guesses: WhoAmIGuess[];
-  maxGuesses: number;
-  winnerId: string | null;
-  character?: string;
-  hint?: string;
+  index: number;
+  total: number;
+  turns?: WhoAmITurn[];
 }
 
 export interface WhoAmIPrivateView {
-  isTarget: boolean;
+  isTurn: boolean;
   character: string | null;
   hint: string | null;
 }
 
-let qseq = 0;
-
-function nextQuestionId(): string {
-  qseq += 1;
-  return `q${qseq}`;
-}
-
-function pickCharacter(ctx: GameContext) {
-  if (ctx.seed?.character) {
+function pickCharacter(ctx: GameContext, used: string[]) {
+  if (ctx.seed?.character && used.length === 0) {
     return {
       id: "seeded",
       name: ctx.seed.character,
@@ -64,28 +47,22 @@ function pickCharacter(ctx: GameContext) {
     };
   }
   const pool = filterWhoAmI(ctx.options?.packs ?? ctx.categories);
-  return pickRandom(pool.length ? pool : WHOAMI_CHARACTERS, ctx.rng, ctx.usedContentIds ?? [], (c) => c.id);
+  return pickRandom(pool.length ? pool : WHOAMI_CHARACTERS, ctx.rng, used, (c) => c.id);
 }
 
-function pickTarget(ctx: GameContext): string {
-  if (ctx.seed?.targetId && ctx.playerIds.includes(ctx.seed.targetId)) {
-    return ctx.seed.targetId;
-  }
-  return ctx.playerIds[Math.floor(ctx.rng() * ctx.playerIds.length)]!;
-}
-
-function normalize(text: string): string {
-  return text
+export function guessMatches(guess: string, character: string): boolean {
+  const g = guess
     .toLowerCase()
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
-}
-
-export function guessMatches(guess: string, character: string): boolean {
-  const g = normalize(guess);
-  const c = normalize(character);
+  const c = character
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
   if (!g || g.length < 3) return false;
   if (c === g) return true;
   const last = c.split(" ").pop() ?? c;
@@ -97,73 +74,61 @@ export const whoamiEngine: GameEngine<WhoAmIState> = {
   id: "whoami",
 
   createState(ctx) {
-    const character = pickCharacter(ctx);
+    const order = ctx.playerIds;
+    const character = pickCharacter(ctx, []);
+    const currentId = order[0]!;
     return {
-      phase: "questioning",
-      targetId: pickTarget(ctx),
+      phase: "place",
+      order,
+      index: 0,
+      currentId,
+      targetId: currentId,
       characterId: character.id,
       character: character.name,
       hint: character.hint,
-      questions: [],
-      guesses: [],
-      maxGuesses: ctx.options?.maxGuesses && ctx.options.maxGuesses > 0 ? ctx.options.maxGuesses : 3,
-      winnerId: null,
+      usedIds: [character.id],
+      turns: [],
     };
   },
 
-  reduce(state, action, playerId) {
+  reduce(state, action, playerId, ctx) {
     if (state.phase === "done") return state;
 
-    if (action.type === "ask") {
-      if (playerId !== state.targetId) return state;
-      const raw = action.payload && typeof action.payload === "object" ? (action.payload as { text?: unknown }).text : action.payload;
-      const text = typeof raw === "string" ? raw.trim() : "";
-      if (text.length < 3 || text.length > 140) return state;
-      const open = state.questions.some((q) => q.answer === null);
-      if (open) return state;
+    if (action.type === "ready" && state.phase === "place") {
+      if (playerId !== state.currentId) return state;
+      return { ...state, phase: "talk" };
+    }
+
+    if (action.type === "timeout" && state.phase === "talk") {
+      return { ...state, phase: "verdict" };
+    }
+
+    if (action.type === "verdict" && state.phase === "verdict") {
+      const guessed = Boolean(
+        action.payload && typeof action.payload === "object" && (action.payload as { guessed?: unknown }).guessed,
+      );
+      const turns = [
+        ...state.turns,
+        { playerId: state.currentId, character: state.character, guessed },
+      ];
+      const next = state.index + 1;
+      if (next >= state.order.length) {
+        return { ...state, turns, phase: "done" };
+      }
+      const nextCharacter = pickCharacter(ctx, state.usedIds);
+      const currentId = state.order[next]!;
       return {
         ...state,
-        questions: [
-          ...state.questions,
-          { id: nextQuestionId(), by: playerId, text, answer: null, answeredBy: null },
-        ],
+        turns,
+        index: next,
+        currentId,
+        targetId: currentId,
+        characterId: nextCharacter.id,
+        character: nextCharacter.name,
+        hint: nextCharacter.hint,
+        usedIds: [...state.usedIds, nextCharacter.id],
+        phase: "place",
       };
-    }
-
-    if (action.type === "answer") {
-      if (playerId === state.targetId) return state;
-      if (!action.payload || typeof action.payload !== "object") return state;
-      const payload = action.payload as { questionId?: unknown; value?: unknown };
-      if (typeof payload.questionId !== "string" || !payload.value) return state;
-      if (!["si", "no", "nose"].includes(String(payload.value))) return state;
-      return {
-        ...state,
-        questions: state.questions.map((q) =>
-          q.id === payload.questionId && q.answer === null
-            ? { ...q, answer: payload.value as YesNo, answeredBy: playerId }
-            : q,
-        ),
-      };
-    }
-
-    if (action.type === "guess") {
-      if (playerId !== state.targetId) return state;
-      const text = String((action.payload as { text?: unknown })?.text ?? "").trim();
-      if (text.length < 2) return state;
-      const correct = guessMatches(text, state.character);
-      const guesses = [...state.guesses, { text, correct }];
-      if (correct) {
-        return { ...state, guesses, phase: "done", winnerId: state.targetId };
-      }
-      if (guesses.length >= state.maxGuesses) {
-        return { ...state, guesses, phase: "done", winnerId: null };
-      }
-      return { ...state, guesses };
-    }
-
-    if (action.type === "give-up" || action.type === "timeout") {
-      if (action.type === "give-up" && playerId !== state.targetId) return state;
-      return { ...state, phase: "done", winnerId: null };
     }
 
     return state;
@@ -172,25 +137,23 @@ export const whoamiEngine: GameEngine<WhoAmIState> = {
   publicView(state): WhoAmIPublicView {
     const view: WhoAmIPublicView = {
       phase: state.phase,
-      targetId: state.targetId,
-      questions: state.questions,
-      guesses: state.guesses.map((g) => ({ text: g.text, correct: g.correct })),
-      maxGuesses: state.maxGuesses,
-      winnerId: state.winnerId,
+      currentId: state.currentId,
+      targetId: state.currentId,
+      index: state.index,
+      total: state.order.length,
     };
-    if (state.phase === "done") {
-      view.character = state.character;
-      view.hint = state.hint;
-    }
+    if (state.phase === "done") view.turns = state.turns;
     return view;
   },
 
   privateView(state, playerId): WhoAmIPrivateView {
-    const isTarget = playerId === state.targetId;
-    if (isTarget && state.phase !== "done") {
-      return { isTarget: true, character: null, hint: null };
-    }
-    return { isTarget, character: state.character, hint: state.hint };
+    const isTurn = playerId === state.currentId;
+    const hide = isTurn && (state.phase === "place" || state.phase === "talk");
+    return {
+      isTurn,
+      character: hide ? null : state.character,
+      hint: hide ? null : state.hint,
+    };
   },
 
   isFinished(state) {
@@ -200,8 +163,8 @@ export const whoamiEngine: GameEngine<WhoAmIState> = {
   scores(state): ScoreMap {
     if (state.phase !== "done") return {};
     const out: ScoreMap = {};
-    if (state.winnerId) {
-      out[state.winnerId] = 3;
+    for (const turn of state.turns) {
+      if (turn.guessed) out[turn.playerId] = 1;
     }
     return out;
   },

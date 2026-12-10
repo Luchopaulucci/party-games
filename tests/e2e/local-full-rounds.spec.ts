@@ -72,8 +72,12 @@ async function playFullRound(page: Page, gameId: GameId, players: number) {
       }
       break;
     case "whoami":
-      await dismissHandoff(page);
-      await page.getByRole("button", { name: "Me rindo, era obvio" }).click();
+      for (let i = 0; i < players; i++) {
+        if (i > 0) await dismissHandoff(page);
+        await page.getByRole("button", { name: "Listo, no miro" }).click();
+        await page.getByRole("button", { name: "Se acabó" }).click();
+        await page.getByRole("button", { name: "No" }).click();
+      }
       break;
     case "impostor":
       for (let i = 0; i < players; i++) {

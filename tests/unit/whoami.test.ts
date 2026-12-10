@@ -1,13 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { filterWhoAmI, WHOAMI_CHARACTERS } from "@/shared/games/whoami/characters";
-import { guessMatches, whoamiEngine } from "@/shared/games/whoami/logic";
+import { guessMatches, whoamiEngine, type WhoAmIState } from "@/shared/games/whoami/logic";
 import { mulberry32 } from "@/shared/rng";
+import type { GameContext } from "@/shared/types";
 
-const ctx = {
+const ctx: GameContext = {
   playerIds: ["t", "p2", "p3"],
   rng: mulberry32(1),
   seed: { character: "Zlatan Testosterone", hint: "ego", targetId: "t" },
+  now: () => 1,
 };
+
+function playTurn(state: WhoAmIState, guessed: boolean): WhoAmIState {
+  const holder = state.currentId;
+  const talking = whoamiEngine.reduce(state, { type: "ready" }, holder, ctx);
+  const verdict = whoamiEngine.reduce(talking, { type: "timeout" }, holder, ctx);
+  return whoamiEngine.reduce(verdict, { type: "verdict", payload: { guessed } }, holder, ctx);
+}
 
 describe("whoami", () => {
   it("acepta el apellido como acierto", () => {
@@ -15,27 +24,34 @@ describe("whoami", () => {
     expect(guessMatches("messi", "Zlatan Testosterone")).toBe(false);
   });
 
-  it("el target no ve el personaje y los otros sí", () => {
+  it("al empezar el que le toca no ve el personaje", () => {
     const state = whoamiEngine.createState(ctx);
-    const target = whoamiEngine.privateView(state, "t") as { character: string | null; isTarget: boolean };
+    const turn = whoamiEngine.privateView(state, "t") as { character: string | null; isTurn: boolean };
     const other = whoamiEngine.privateView(state, "p2") as { character: string | null };
     const pub = JSON.stringify(whoamiEngine.publicView(state));
-    expect(target.isTarget).toBe(true);
-    expect(target.character).toBeNull();
+    expect(state.phase).toBe("place");
+    expect(turn.isTurn).toBe(true);
+    expect(turn.character).toBeNull();
     expect(other.character).toBe("Zlatan Testosterone");
     expect(pub).not.toContain("Zlatan");
-    expect(JSON.stringify(target)).not.toContain("Zlatan");
   });
 
-  it("cierra con 3 puntos si adivina", () => {
+  it("cada uno tiene un turno hablado y el acierto suma un punto", () => {
     let state = whoamiEngine.createState(ctx);
-    state = whoamiEngine.reduce(state, { type: "guess", payload: { text: "Zlatan Testosterone" } }, "t", ctx);
+    state = playTurn(state, true);
+    expect(state.phase).toBe("place");
+    expect(state.currentId).toBe("p2");
+    expect(state.turns).toEqual([{ playerId: "t", character: "Zlatan Testosterone", guessed: true }]);
+    expect(whoamiEngine.privateView(state, "p2").character).toBeNull();
+
+    state = playTurn(state, false);
+    state = playTurn(state, true);
     expect(whoamiEngine.isFinished(state)).toBe(true);
-    expect(whoamiEngine.scores(state)).toEqual({ t: 3 });
-    expect((whoamiEngine.publicView(state) as { character: string }).character).toBe("Zlatan Testosterone");
+    expect(whoamiEngine.scores(state)).toEqual({ t: 1, p3: 1 });
+    expect(whoamiEngine.publicView(state).turns).toHaveLength(3);
   });
 
-  it("filtra packs reales y un ask podrido no crashea", () => {
+  it("filtra packs reales y un veredicto fuera de tiempo no cierra", () => {
     expect(filterWhoAmI(["futbolistas"]).every((c) => c.pack === "futbolistas")).toBe(true);
     expect(
       WHOAMI_CHARACTERS.every((c) =>
@@ -46,21 +62,12 @@ describe("whoami", () => {
       playerIds: ["t", "p2", "p3"],
       rng: mulberry32(8),
       options: { packs: ["futbolistas"] },
+      now: () => 1,
     });
     expect(WHOAMI_CHARACTERS.find((c) => c.id === filtered.characterId)?.pack).toBe("futbolistas");
-    let state = whoamiEngine.createState(ctx);
-    state = whoamiEngine.reduce(state, { type: "ask", payload: null }, "t", ctx);
-    state = whoamiEngine.reduce(state, { type: "answer", payload: 4 }, "p2", ctx);
-    expect(state.questions).toHaveLength(0);
-    expect((whoamiEngine.privateView(state, "t") as { character: string | null }).character).toBeNull();
-  });
-
-  it("no deja que el target conteste sus propias preguntas", () => {
-    let state = whoamiEngine.createState(ctx);
-    state = whoamiEngine.reduce(state, { type: "ask", payload: { text: "¿Soy futbolista?" } }, "t", ctx);
-    const blocked = whoamiEngine.reduce(state, { type: "answer", payload: { questionId: state.questions[0]?.id, value: "si" } }, "t", ctx);
-    expect(blocked.questions[0]?.answer).toBeNull();
-    const ok = whoamiEngine.reduce(state, { type: "answer", payload: { questionId: state.questions[0]?.id, value: "si" } }, "p2", ctx);
-    expect(ok.questions[0]?.answer).toBe("si");
+    const state = whoamiEngine.createState(ctx);
+    const ignored = whoamiEngine.reduce(state, { type: "verdict", payload: { guessed: true } }, "t", ctx);
+    expect(ignored.phase).toBe("place");
+    expect(ignored.turns).toHaveLength(0);
   });
 });
